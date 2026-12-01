@@ -1,0 +1,44 @@
+# Retail binaries & disc images
+baserom/
+*.iso
+*.bin
+*.cue
+*.rom
+*.elf
+*.irx
+*.img
+*.chd
+*.z64
+*.v64
+*.n64
+SLUS_*
+SCUS_*
+SLES_*
+SLPS_*
+SLPM_*
+
+# Raw disassemblies & datasets
+asm/
+*.s
+dataset/
+*.jsonl
+
+# Recomp & build outputs
+recomp/
+build/
+*.o
+*.obj
+*.a
+*.lib
+*.exe
+*.dll
+*.pdb
+*.ld
+
+# Local OS / Python / IDE files
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+.vscode/
+.idea/

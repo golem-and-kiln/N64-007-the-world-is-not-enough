@@ -1,0 +1,11 @@
+{
+  "mode": "semantic",
+  "platform": "n64",
+  "game": "007 - The World Is Not Enough",
+  "binary_id": "NO7E",
+  "verify_label": "Semantic C99 + Oracle",
+  "compiler": "clang -std=gnu99",
+  "target_compiler": "GCC",
+  "sdk_policy": "quarantined",
+  "oracle_repo": "../recomp"
+}

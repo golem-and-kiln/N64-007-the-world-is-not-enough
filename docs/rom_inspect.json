@@ -1,0 +1,44 @@
+{
+  "file": "<path/to/roms>/007 The World Is Not Enough.v64",
+  "filename": "007 The World Is Not Enough.v64",
+  "format": "v64 (byte-swapped)",
+  "rom_bytes": 33554432,
+  "rom_mb": 32.0,
+  "z64_sha1": "d347159808f0374a93cf44cfb6135d8f56279f7b",
+  "z64_md5": "9d58996a8aa91263b5cd45c385f45fe4",
+  "title": "TWINE",
+  "game_id": "NO7E",
+  "revision": "1.0",
+  "entry_pc": "0x80000400",
+  "release": "0x0000144B",
+  "clock_rate": "0x0000000F",
+  "pi_bsd_dom1": "0x80371240",
+  "crc1": "0x033F4C13",
+  "crc2": "0x319EE7A7",
+  "cic": "CIC-6102 / 7101",
+  "text_kb": 722,
+  "prologs_nonleaf": 1560,
+  "jr_ra_count": 2041,
+  "compiler_guess": "GCC",
+  "markers": [],
+  "rsp_ucodes": [
+    "RSP Gfx ucode F3DEX       fifo 2.08  Yoshitaka Yasumoto 1999 Nintendo."
+  ],
+  "code_regions": [
+    {
+      "start": "0x001000",
+      "end": "0x0ACC00",
+      "size_kb": 687
+    },
+    {
+      "start": "0x0D7C00",
+      "end": "0x0DA400",
+      "size_kb": 10
+    },
+    {
+      "start": "0x0DF400",
+      "end": "0x0F8C00",
+      "size_kb": 102
+    }
+  ]
+}

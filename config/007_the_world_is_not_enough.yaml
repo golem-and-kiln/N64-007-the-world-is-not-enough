@@ -1,0 +1,38 @@
+# splat64 configuration (S2 Semantic Decomp) — 007 - The World Is Not Enough (NO7E)
+name: 007_the_world_is_not_enough
+sha1: d347159808f0374a93cf44cfb6135d8f56279f7b
+options:
+  basename: 007_the_world_is_not_enough
+  target_path: baserom/007_the_world_is_not_enough.z64
+  base_path: ..
+  platform: n64
+  compiler: GCC
+  find_file_boundaries: True
+  disassemble_all: True
+  use_legacy_include_asm: False
+  ld_script_path: build/007_the_world_is_not_enough.ld
+  symbol_addrs_path: config/symbol_addrs.txt
+  undefined_funcs_auto_path: config/undefined_funcs_auto.txt
+  undefined_syms_auto_path: config/undefined_syms_auto.txt
+  asm_path: asm
+  src_path: src
+  asset_path: assets
+  build_path: build
+
+segments:
+  - name: header
+    type: header
+    start: 0x0
+  - name: boot
+    type: bin
+    start: 0x40
+  - name: main
+    type: code
+    start: 0x1000
+    vram: 0x80000400
+    subsegments:
+      - [0x1000, asm]
+  - [0xACC00, bin, rom_data_and_overlays]
+  # Future code/overlay region: 0x0D7C00..0x0DA400 (10 KB)
+  # Future code/overlay region: 0x0DF400..0x0F8C00 (102 KB)
+  - [0x2000000]
