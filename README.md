@@ -1,10 +1,16 @@
-# 007 The World Is Not Enough (N64) — Semantic C99 Decompilation
+<div align="center">
+  <h1>007: The World Is Not Enough (N64) — Semantic C99 Decompilation</h1>
+  <p>
+    <img src="https://img.shields.io/badge/Progress%20Status-100%25-brightgreen" alt="Progress Status" />
+    <img src="https://img.shields.io/badge/Named%20Symbols-100%25-brightgreen" alt="Named Symbols" />
+    <img src="https://img.shields.io/badge/Structs-100%25-brightgreen" alt="Structs" />
+  </p>
+  <p>Vibe coded by <a href="https://github.com/sheeshfr"><b>SheeshFr</b></a></p>
+</div>
 
-![Progress Status](https://img.shields.io/badge/Progress%20Status-100%25-brightgreen)
-![Named Symbols](https://img.shields.io/badge/Named%20Symbols-100%25-brightgreen)
-![Structs](https://img.shields.io/badge/Structs-100%25-brightgreen)
+---
 
-Clean-room semantic C99 decompilation, recovered type definitions, symbol maps, and hardware documentation for **007 The World Is Not Enough**.
+Clean-room semantic C99 decompilation, recovered type definitions, symbol maps, and hardware documentation for **007: The World Is Not Enough**.
 
 > **Start Here:** New to this codebase? Read the plain-English **[Explorer's Guide (`docs/GUIDE.md`)](docs/GUIDE.md)** to jump straight to gameplay, combat, menu, audio, or save code.
 
