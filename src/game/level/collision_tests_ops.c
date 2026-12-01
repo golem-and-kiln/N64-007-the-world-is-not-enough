@@ -15,8 +15,8 @@ s32 Collision_LineOfSightTest(void * start_room, f32 * start_pos, void * end_pos
     Vec3f ray_end;
     f32 best_dist = radius;
 
-    gCollisionHitActor = NULL;
-    gCollisionHitProp = NULL;
+    Level_SetCollisionHitActor(NULL);
+    Level_SetCollisionHitProp(NULL);
 
     if (room == NULL) {
         return FALSE;
@@ -41,8 +41,8 @@ s32 Collision_LineOfSightTest(void * start_room, f32 * start_pos, void * end_pos
                 ((actor->flags_5C & 0x200U) != 0U) &&
                 Collision_TestActorSphere(actor, start_pos, radius)) {
                 if (Collision_TestActorVerticalTris(actor, start_pos, &ray_end, 1.0f, &best_dist, &local_hit_offset)) {
-                    gCollisionHitActor = actor;
-                    gCollisionHitProp = NULL;
+                    Level_SetCollisionHitActor(actor);
+                    Level_SetCollisionHitProp(NULL);
                 }
             }
             actor = actor->next_in_room;
@@ -99,9 +99,9 @@ s32 Collision_RaycastWorldFiltered(
     Vec3f step_hit_pos;
     f32 best_dist = radius;
 
-    gCollisionHitActor = NULL;
-    gCollisionHitProp = NULL;
-    gCollisionFloorProp = NULL;
+    Level_SetCollisionHitActor(NULL);
+    Level_SetCollisionHitProp(NULL);
+    Level_SetCollisionFloorProp(NULL);
 
     if (cur_room == NULL) {
         return FALSE;
@@ -132,8 +132,8 @@ s32 Collision_RaycastWorldFiltered(
                     ((actor->flags_5C & 0x200U) != 0U) &&
                     Collision_TestActorSphere(actor, start_pos, radius)) {
                     if (Collision_TestActorVerticalTris(actor, start_pos, &ray_end, -1.0f, &best_dist, &local_hit_offset)) {
-                        gCollisionHitActor = actor;
-                        gCollisionHitProp = NULL;
+                        Level_SetCollisionHitActor(actor);
+                        Level_SetCollisionHitProp(NULL);
                     }
                 }
                 actor = actor->next_in_room;
@@ -156,8 +156,8 @@ s32 Collision_RaycastWorldFiltered(
                     f32 plane_dist = start_pos[1] - prop->prop_def->bounds.min_y;
                     if ((0.0f <= plane_dist) && (plane_dist < best_dist)) {
                         best_dist = plane_dist;
-                        gCollisionHitActor = NULL;
-                        gCollisionHitProp = prop;
+                        Level_SetCollisionHitActor(NULL);
+                        Level_SetCollisionHitProp(prop);
                     }
                 } else if (Collision_TestBoundingSpheres(&prop->pos, start_pos, radius)) {
                     Collision_TestPropStaticSegment(prop, start_pos, &ray_end, -1.0f, &best_dist, out_water_pos, out_plane, TRUE, TRUE);
@@ -167,16 +167,16 @@ s32 Collision_RaycastWorldFiltered(
         }
 
         if ((cur_room->mesh_hdr->neighbor_rooms != NULL) &&
-            (gCollisionHitActor == NULL) &&
-            (gCollisionHitProp == NULL)) {
+            (Level_GetCollisionHitActor() == NULL) &&
+            (Level_GetCollisionHitProp() == NULL)) {
             PortalStepHit * step_hit = Collision_StepRoomAndMesh(cur_room, &step_start, &ray_end, &step_hit_pos);
             if (step_hit != NULL) {
                 if ((step_hit->surface_flags & 0x1000U) != 0U) {
                     f32 step_dy = start_pos[1] - step_hit_pos.y;
                     if ((0.0f <= step_dy) && (step_dy < best_dist)) {
                         best_dist = step_dy;
-                        gCollisionHitActor = NULL;
-                        gCollisionHitProp = NULL;
+                        Level_SetCollisionHitActor(NULL);
+                        Level_SetCollisionHitProp(NULL);
                         if (Math_Fabsf(step_hit->surface_y_or_t) < 0.5f) {
                             Decal_SpawnImpactEffect(step_hit, start_pos, (s32)(u64)cur_room);
                         }
@@ -194,14 +194,14 @@ s32 Collision_RaycastWorldFiltered(
         return FALSE;
     }
 
-    if (gCollisionHitActor != NULL) {
-        Collision_ComputeActorCarryDelta(gCollisionHitActor, &local_hit_offset, out_carry_delta, out_rot_delta);
+    if (Level_GetCollisionHitActor() != NULL) {
+        Collision_ComputeActorCarryDelta(Level_GetCollisionHitActor(), &local_hit_offset, out_carry_delta, out_rot_delta);
     } else {
         if (out_carry_delta != NULL) {
             out_carry_delta->x = 0.0f;
             out_carry_delta->y = 0.0f;
             out_carry_delta->z = 0.0f;
-            Collision_ApplyPropConveyorDelta(gCollisionHitProp, out_carry_delta);
+            Collision_ApplyPropConveyorDelta(Level_GetCollisionHitProp(), out_carry_delta);
         }
         if (out_rot_delta != NULL) {
             out_rot_delta->x = 0.0f;
@@ -493,8 +493,8 @@ s32 Collision_SweepRoomGeometry(
     seg_end.y = start_pos[1] + (end_pos[1] * best_t);
     seg_end.z = start_pos[2] + (end_pos[2] * best_t);
 
-    gCollisionHitActor = NULL;
-    gCollisionHitProp = NULL;
+    Level_SetCollisionHitActor(NULL);
+    Level_SetCollisionHitProp(NULL);
 
     if (rm == NULL) {
         return FALSE;
@@ -583,8 +583,8 @@ s32 Collision_SweepRoomGeometry(
                             }
 
                             if (best_tri != -1) {
-                                gCollisionHitActor = actor;
-                                gCollisionHitProp = NULL;
+                                Level_SetCollisionHitActor(actor);
+                                Level_SetCollisionHitProp(NULL);
                                 if (plane_out != NULL) {
                                     Collision_GetPropTriVertices(def, best_tri, &v0, &v1, &v2);
                                     Vec3_ComputeTriangleNormal(plane_out, v0, v1, v2);
@@ -682,8 +682,8 @@ s32 Collision_SweepRoomGeometry(
                     }
 
                     if (best_tri != -1) {
-                        gCollisionHitActor = NULL;
-                        gCollisionHitProp = prop;
+                        Level_SetCollisionHitActor(NULL);
+                        Level_SetCollisionHitProp(prop);
                         if (plane_out != NULL) {
                             Collision_GetPropTriVertices(def, best_tri, &v0, &v1, &v2);
                             Vec3_ComputeTriangleNormal(plane_out, v0, v1, v2);
@@ -719,8 +719,8 @@ s32 Collision_FindFloorBelowPoint(void * room, f32 * origin, void * dir, f32 ste
     seg_end.y = origin[1] + (ray_dir->y * step_dist);
     seg_end.z = origin[2] + (ray_dir->z * step_dist);
 
-    gCollisionHitActor = NULL;
-    gCollisionHitProp = NULL;
+    Level_SetCollisionHitActor(NULL);
+    Level_SetCollisionHitProp(NULL);
 
     if (!WorldRoom_ContainsPoint(origin, rm)) {
         return FALSE;
@@ -809,7 +809,7 @@ s32 Collision_FindFloorBelowPoint(void * room, f32 * origin, void * dir, f32 ste
                     hit_pos.x = origin[0] + (ray_dir->x * dist);
                     hit_pos.y = origin[1] + (ray_dir->y * dist);
                     hit_pos.z = origin[2] + (ray_dir->z * dist);
-                    gCollisionHitProp = prop;
+                    Level_SetCollisionHitProp(prop);
                 }
             }
         }
@@ -851,14 +851,14 @@ void * Collision_TestSegmentActorMesh(
     seg_dir.z = end_pos[2] - seg_start->z;
     seg_len = Vec3_Normalize(&seg_dir, &seg_dir);
 
-    gCollisionHitProp = NULL;
-    gCollisionHitActor = NULL;
+    Level_SetCollisionHitProp(NULL);
+    Level_SetCollisionHitActor(NULL);
 
     while (actor != NULL) {
         if (((s32)(u64)actor != filter_flags) &&
             ((actor->flags_58 & 0x400U) == 0U) &&
             ((actor->flags_5C & 0x400U) != 0U)) {
-            f32 approx_rad = ((gCollisionActorTypeGate == 0x19) && (actor->actor_type == 1)) ? 2.5f : 1.5f;
+            f32 approx_rad = ((gAi_ApplyCollisionStep_State == 0x19) && (actor->actor_type == 1)) ? 2.5f : 1.5f;
             Vec3f actor_closest;
 
             Vec3_PointToSegmentDistanceSq(&actor_closest, seg_start, end_pos, &actor->pos);
@@ -938,7 +938,7 @@ void * Collision_TestSegmentActorMesh(
     }
 
     if (best_actor != NULL) {
-        gCollisionHitActor = best_actor;
+        Level_SetCollisionHitActor(best_actor);
         *hit_pos = best_hit_pos;
         if (check_cull != 0U) {
             ActorPoseState * pose = best_actor->extra_state;

@@ -259,46 +259,46 @@ void Actor_UpdateAll(s32 paused_flag) {
                     ((primary_player->sub_state >= 4) || (primary_player->sub_state < 2))) {
                     switch ((TwineStageId)gAi_ApplyCollisionStep_State) {
                     case TWINE_STAGE_COURIER:
-                        Overlay_Courier_Tick();
+                        /* Courier (ovl03) has no per-frame tick entry in the stage tick dispatch table. */
                         break;
                     case TWINE_STAGE_KING_RANSOM:
-                        Overlay_KingRansom_Tick();
+                        Ovl05_Mission_TickStage();
                         break;
                     case TWINE_STAGE_THAMES_CHASE:
-                        Overlay_ThamesChase_Tick();
+                        Ovl02_Mission_TickStage();
                         break;
                     case TWINE_STAGE_UNDERGROUND_LAIR:
-                        Overlay_UndergroundLair_Tick();
+                        Ovl13_Mission_TickStage();
                         break;
                     case TWINE_STAGE_COLD_RECEPTION:
-                        Overlay_ColdReception_Tick();
+                        Ovl06_Mission_TickStage();
                         break;
                     case TWINE_STAGE_NIGHT_WATCH:
-                        Overlay_NightWatch_Tick();
+                        Ovl04_Mission_TickStage();
                         break;
                     case TWINE_STAGE_MASQUERADE:
-                        Overlay_Masquerade_Tick();
+                        Ovl12_Mission_TickStage();
                         break;
                     case TWINE_STAGE_CITY_OF_WALKWAYS_1:
-                        Overlay_Walkways1_Tick();
+                        Ovl09_Mission_TickStage();
                         break;
                     case TWINE_STAGE_CITY_OF_WALKWAYS_2:
-                        Overlay_Walkways2_Tick();
+                        Ovl07_Mission_TickStage();
                         break;
                     case TWINE_STAGE_TURNCOAT:
-                        Overlay_Turncoat_Tick();
+                        Ovl08_Mission_TickStage();
                         break;
                     case TWINE_STAGE_FALLING_OUT:
-                        Overlay_FallingOut_Tick();
+                        Ovl14_Mission_TickStage();
                         break;
                     case TWINE_STAGE_MIDNIGHT_DEPARTURE:
-                        Overlay_MidnightDeparture_Tick();
+                        Ovl15_Mission_TickStage();
                         break;
                     case TWINE_STAGE_MELTDOWN:
-                        Overlay_Meltdown_Tick();
+                        Ovl11_Mission_TickStage();
                         break;
                     case TWINE_STAGE_A_NEW_DAY:
-                        Overlay_NewDay_Tick();
+                        Ovl10_Mission_TickStage();
                         break;
                     default:
                         break;
@@ -398,7 +398,7 @@ void Actor_UpdateAll(s32 paused_flag) {
     }
 
     if ((gStageMenu_BootConfig != 0) && (gActor_UpdateAll_Buffer[0] != 0)) {
-        Overlay_StagePostUpdate();
+        Ovl01_Multiplayer_TickMatchHudFrame();
     }
 }
 

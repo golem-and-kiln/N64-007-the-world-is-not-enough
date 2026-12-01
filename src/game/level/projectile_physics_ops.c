@@ -72,7 +72,7 @@ void Projectile_StepFlight(WorldActor * proj_actor, ProjectileState * proj) {
     next_pos.y += step_dist * proj->dir.y;
     next_pos.z += step_dist * proj->dir.z;
     proj->distance_traveled += step_dist;
-    gCollisionRoomFrameStamp += 1;
+    gCamera_RenderSceneForViewport_Counter += 1;
 
     if (((proj->def->flags_60 & 0x1000U) != 0U) && (proj->speed < proj->def->speed)) {
         proj->speed += (f32)(proj->def->speed * 0.02);
@@ -92,8 +92,8 @@ void Projectile_StepFlight(WorldActor * proj_actor, ProjectileState * proj) {
         void * portal_decal_out = NULL;
         void * portal_hit_ptr;
 
-        gCollisionHitProp = NULL;
-        gCollisionHitActor = NULL;
+        Level_SetCollisionHitProp(NULL);
+        Level_SetCollisionHitActor(NULL);
         portal_hit_ptr = Surface_ResolveBulletImpact(
             0,
             0,
@@ -113,8 +113,8 @@ void Projectile_StepFlight(WorldActor * proj_actor, ProjectileState * proj) {
                 hit_prop_1 = NULL;
                 hit_actor_1 = NULL;
                 hit_kind = 1;
-                gCollisionHitProp = NULL;
-                gCollisionHitActor = NULL;
+                Level_SetCollisionHitProp(NULL);
+                Level_SetCollisionHitActor(NULL);
             }
         }
     }
@@ -133,8 +133,8 @@ void Projectile_StepFlight(WorldActor * proj_actor, ProjectileState * proj) {
         if (dist < best_hit_dist) {
             hit_kind = 1;
             best_hit_dist = dist;
-            hit_prop_1 = gCollisionHitProp;
-            hit_actor_1 = gCollisionHitActor;
+            hit_prop_1 = Level_GetCollisionHitProp();
+            hit_actor_1 = Level_GetCollisionHitActor();
             next_pos = hit_pos;
             portal_room = NULL;
         }
@@ -157,8 +157,8 @@ void Projectile_StepFlight(WorldActor * proj_actor, ProjectileState * proj) {
                 hit_kind = 2;
                 best_hit_dist = dist;
                 hit_target = seg_actor;
-                hit_prop_2 = gCollisionHitProp;
-                hit_actor_2 = gCollisionHitActor;
+                hit_prop_2 = Level_GetCollisionHitProp();
+                hit_actor_2 = Level_GetCollisionHitActor();
                 next_pos = actor_hit_pos;
                 portal_room = NULL;
             }
@@ -184,20 +184,20 @@ void Projectile_StepFlight(WorldActor * proj_actor, ProjectileState * proj) {
     }
 
     if (portal_room != NULL) {
-        gCollisionHitProp = NULL;
-        gCollisionHitActor = NULL;
+        Level_SetCollisionHitProp(NULL);
+        Level_SetCollisionHitActor(NULL);
     } else if (hit_kind == 1) {
-        gCollisionHitProp = hit_prop_1;
-        gCollisionHitActor = hit_actor_1;
+        Level_SetCollisionHitProp(hit_prop_1);
+        Level_SetCollisionHitActor(hit_actor_1);
     } else if (hit_kind == 2) {
-        gCollisionHitProp = hit_prop_2;
-        gCollisionHitActor = hit_actor_2;
+        Level_SetCollisionHitProp(hit_prop_2);
+        Level_SetCollisionHitActor(hit_actor_2);
         hit_normal.x = 0.0f;
         hit_normal.y = 0.0f;
         hit_normal.z = 0.0f;
     }
 
-    gLastProjectileHitOwner = hit_target;
+    Level_SetLastProjectileHitOwner(hit_target);
     if (proj->def->impact_cb != NULL) {
         if (hit_kind != 0) {
             proj->def->impact_cb(proj_actor, &hit_normal, &next_pos);
@@ -207,19 +207,19 @@ void Projectile_StepFlight(WorldActor * proj_actor, ProjectileState * proj) {
     }
 
     if (hit_kind == 1) {
-        if (gCollisionHitActor != NULL) {
+        if (Level_GetCollisionHitActor() != NULL) {
             u32 def_flags64 = proj->def->flags_64;
-            gCollisionHitActor->state_flags |= proj->flags_28;
+            Level_GetCollisionHitActor()->state_flags |= proj->flags_28;
             if ((def_flags64 & 0x200U) != 0U) {
-                gCollisionHitActor->state_flags |= 0x40U;
+                Level_GetCollisionHitActor()->state_flags |= 0x40U;
             } else if ((def_flags64 & 0x400U) != 0U) {
-                gCollisionHitActor->state_flags |= 0x80U;
+                Level_GetCollisionHitActor()->state_flags |= 0x80U;
             } else if ((def_flags64 & 0x800U) != 0U) {
-                gCollisionHitActor->state_flags |= 0x100U;
+                Level_GetCollisionHitActor()->state_flags |= 0x100U;
             } else if ((def_flags64 & 0x2U) != 0U) {
-                gCollisionHitActor->state_flags |= 0x20U;
+                Level_GetCollisionHitActor()->state_flags |= 0x20U;
             } else if ((def_flags64 & 0x1U) != 0U) {
-                gCollisionHitActor->state_flags |= 0x2U;
+                Level_GetCollisionHitActor()->state_flags |= 0x2U;
             }
         }
 
@@ -228,8 +228,8 @@ void Projectile_StepFlight(WorldActor * proj_actor, ProjectileState * proj) {
                 void * sfx_pos = &hit_pos;
                 Sfx_PlayAtPosById(0x116, sfx_pos);
             }
-            if ((gCollisionHitProp != NULL) && ((gCollisionHitProp->flags & 0x1000000U) != 0U)) {
-                WorldActor * slot_actor = gPlayerActorSlots[proj->player_slot];
+            if ((Level_GetCollisionHitProp() != NULL) && ((Level_GetCollisionHitProp()->flags & 0x1000000U) != 0U)) {
+                WorldActor * slot_actor = Level_GetPlayerActorSlots()[proj->player_slot];
                 ActorPoseState * slot_pose = slot_actor->extra_state;
                 Vec3f ray_pos = hit_pos;
                 ray_pos.y -= 0.1f;
@@ -249,7 +249,7 @@ void Projectile_StepFlight(WorldActor * proj_actor, ProjectileState * proj) {
                     }
                     slot_pose->hit_pos_EC = ray_pos;
                     slot_pose->hit_flag_19C = 1U;
-                    gPlayerHitFlashFlag = 0U;
+                    gPlayer_Respawn_State_2 = 0;
                     proj_actor->state_flags |= 0x1U;
                     return;
                 }
@@ -272,25 +272,25 @@ void Projectile_StepFlight(WorldActor * proj_actor, ProjectileState * proj) {
                     void * room_arg = start_room;
                     Actor_NotifyRadius(room_arg, 2, 0x20000, &hit_pos, 0.0f, hit_kind);
                 }
-                if ((gCollisionHitActor != NULL) && (gCollisionHitActor->actor_type == 0x67) && (proj->owner_actor_type == 2)) {
-                    ActorPoseState * pose = gCollisionHitActor->extra_state;
+                if ((Level_GetCollisionHitActor() != NULL) && (Level_GetCollisionHitActor()->actor_type == 0x67) && (proj->owner_actor_type == 2)) {
+                    ActorPoseState * pose = Level_GetCollisionHitActor()->extra_state;
                     pose->impact_rot_9C = proj->prev_pos;
                     pose->impact_radius_AC = proj->def->blast_radius;
                     pose->impact_sub_id_B0 = (s32)(proj->def->type & 0xFFU);
                     pose->impact_flags_B4 = (s32)proj->flags_24;
                 }
-                if ((gCollisionHitActor != NULL) && ((gCollisionHitActor->flags_5C & 0x2U) != 0U)) {
+                if ((Level_GetCollisionHitActor() != NULL) && ((Level_GetCollisionHitActor()->flags_5C & 0x2U) != 0U)) {
                     if (TwineRandom_Range(4U) == 0U) {
-                        gCollisionHitActor->state_flags |= 0x1U;
-                        if (gCollisionHitActor->prop_def != NULL) {
-                            Decal_ComputeSurfaceNormal((s32)(u64)&gCollisionHitActor->pos, &hit_pos, 5.0f);
+                        Level_GetCollisionHitActor()->state_flags |= 0x1U;
+                        if (Level_GetCollisionHitActor()->prop_def != NULL) {
+                            Decal_ComputeSurfaceNormal((s32)(u64)&Level_GetCollisionHitActor()->pos, &hit_pos, 5.0f);
                             Decal_PlaceOrientedMark(
-                                gCollisionHitActor->prop_def,
+                                Level_GetCollisionHitActor()->prop_def,
                                 start_room,
-                                (s32)(u64)&gCollisionHitActor->pos,
-                                gCollisionHitActor->rot.y,
-                                gCollisionHitActor->rot.z,
-                                gCollisionHitActor->rot.x,
+                                (s32)(u64)&Level_GetCollisionHitActor()->pos,
+                                Level_GetCollisionHitActor()->rot.y,
+                                Level_GetCollisionHitActor()->rot.z,
+                                Level_GetCollisionHitActor()->rot.x,
                                 1,
                                 1);
                             {
@@ -303,38 +303,38 @@ void Projectile_StepFlight(WorldActor * proj_actor, ProjectileState * proj) {
                     }
                 }
 
-                if ((gCollisionHitProp != NULL) && ((gCollisionHitProp->flags & 0x2U) != 0U)) {
-                    if (gCollisionHitProp->prop_def != NULL) {
+                if ((Level_GetCollisionHitProp() != NULL) && ((Level_GetCollisionHitProp()->flags & 0x2U) != 0U)) {
+                    if (Level_GetCollisionHitProp()->prop_def != NULL) {
                         RoomPropCursor cursor;
-                        cursor.room = gCollisionHitProp->room;
+                        cursor.room = Level_GetCollisionHitProp()->room;
                         while (cursor.prop != NULL) {
-                            if (cursor.prop->next == gCollisionHitProp) {
-                                cursor.prop->next = gCollisionHitProp->next;
+                            if (cursor.prop->next == Level_GetCollisionHitProp()) {
+                                cursor.prop->next = Level_GetCollisionHitProp()->next;
                                 break;
                             }
                             cursor.prop = cursor.prop->next;
                         }
-                        Decal_ComputeSurfaceNormal((s32)(u64)&gCollisionHitProp->origin, &hit_pos, 5.0f);
+                        Decal_ComputeSurfaceNormal((s32)(u64)&Level_GetCollisionHitProp()->origin, &hit_pos, 5.0f);
                         Decal_PlaceOrientedMark(
-                            gCollisionHitProp->prop_def,
+                            Level_GetCollisionHitProp()->prop_def,
                             start_room,
-                            (s32)(u64)&gCollisionHitProp->origin,
-                            gCollisionHitProp->rot_rad.x * 651.8986206f,
-                            gCollisionHitProp->rot_rad.y * 651.8986206f,
-                            gCollisionHitProp->rot_rad.z * 651.8986206f,
+                            (s32)(u64)&Level_GetCollisionHitProp()->origin,
+                            Level_GetCollisionHitProp()->rot_rad.x * 651.8986206f,
+                            Level_GetCollisionHitProp()->rot_rad.y * 651.8986206f,
+                            Level_GetCollisionHitProp()->rot_rad.z * 651.8986206f,
                             1,
                             1);
                         {
                             void * sfx_pos = &hit_pos;
                             Sfx_PlayBulletImpact(sfx_pos);
                         }
-                        gCollisionHitProp->flags = 0U;
+                        Level_GetCollisionHitProp()->flags = 0U;
                         proj_actor->sub_state = 2;
                         return;
                     }
                 }
 
-                if (gIsGamePausedFlag == 0) {
+                if (gStageMenu_BootConfig == 0) {
                     Vfx_SpawnBillboard(
                         proj_actor->room,
                         &hit_pos.x,
@@ -348,7 +348,7 @@ void Projectile_StepFlight(WorldActor * proj_actor, ProjectileState * proj) {
                         0x80U,
                         0x8080800CU);
 
-                    if (gCollisionHitProp != NULL) {
+                    if (Level_GetCollisionHitProp() != NULL) {
                         Vec3f neg_n;
                         Vec3f local_n;
                         Vec3f billboard_rot;
@@ -357,9 +357,9 @@ void Projectile_StepFlight(WorldActor * proj_actor, ProjectileState * proj) {
                         neg_n.x = -hit_normal.x;
                         neg_n.y = -hit_normal.y;
                         neg_n.z = -hit_normal.z;
-                        if (((gCollisionHitProp->flags_5C >> 23) & 0x2U) != 0U) {
+                        if (((Level_GetCollisionHitProp()->flags_5C >> 23) & 0x2U) != 0U) {
                             Matrix3x3 inv_mtx;
-                            Matrix_BuildRotationAndInverse(gCollisionHitProp, (s32)(u64)&inv_mtx, 0);
+                            Matrix_BuildRotationAndInverse(Level_GetCollisionHitProp(), (s32)(u64)&inv_mtx, 0);
                             Math_Matrix3x3RotateVec3(&inv_mtx, &neg_n, &local_n);
                         } else {
                             local_n = neg_n;
@@ -434,8 +434,8 @@ void Projectile_StepFlight(WorldActor * proj_actor, ProjectileState * proj) {
                 proj_actor->sub_state = 2;
                 return;
             } else if (hit_kind == 1) {
-                if ((gCollisionHitActor != NULL) && (gCollisionHitActor->actor_type == 0x67) && (proj->owner_actor_type == 2)) {
-                    ActorPoseState * pose = gCollisionHitActor->extra_state;
+                if ((Level_GetCollisionHitActor() != NULL) && (Level_GetCollisionHitActor()->actor_type == 0x67) && (proj->owner_actor_type == 2)) {
+                    ActorPoseState * pose = Level_GetCollisionHitActor()->extra_state;
                     pose->impact_rot_9C = proj->prev_pos;
                     pose->impact_radius_AC = proj->def->blast_radius;
                     pose->impact_sub_id_B0 = (s32)(proj->def->type & 0xFFU);
@@ -528,7 +528,7 @@ void Projectile_StepFlight(WorldActor * proj_actor, ProjectileState * proj) {
                 0xFBU,
                 0x22U,
                 0xFF000080U,
-                0x80000010U);
+                PROJ_SPARK_COLOR_OUTER);
             {
                 void * sfx_pos = &proj_actor->pos;
                 Sfx_PlayAtPosById(0xE9, sfx_pos);
@@ -551,7 +551,7 @@ void Projectile_StepFlight(WorldActor * proj_actor, ProjectileState * proj) {
     }
 
     if (((proj->def->flags_64 & 0x80U) != 0U) && (hit_kind == 1)) {
-        if (gCollisionHitActor != NULL) {
+        if (Level_GetCollisionHitActor() != NULL) {
             Vfx_SpawnExplosion(proj_actor, &hit_pos.x, (f32)(proj->def->blast_radius * 0.1), 1U);
             Surface_ApplyHitImpact(
                 proj->def,
@@ -581,9 +581,9 @@ void Projectile_StepFlight(WorldActor * proj_actor, ProjectileState * proj) {
 
         proj->prev_pos = proj->dir;
         rot_norm = hit_normal;
-        if ((gCollisionHitProp != NULL) && (((gCollisionHitProp->flags_5C >> 23) & 0x2U) != 0U)) {
+        if ((Level_GetCollisionHitProp() != NULL) && (((Level_GetCollisionHitProp()->flags_5C >> 23) & 0x2U) != 0U)) {
             Matrix3x3 mtx;
-            Matrix_BuildRotationAndInverse(gCollisionHitProp, (s32)(u64)&mtx, 0);
+            Matrix_BuildRotationAndInverse(Level_GetCollisionHitProp(), (s32)(u64)&mtx, 0);
             Math_Matrix3x3RotateVec3InPlace(&mtx, &rot_norm);
         }
 
@@ -624,11 +624,11 @@ void Projectile_StepFlight(WorldActor * proj_actor, ProjectileState * proj) {
 
     if ((proj->def->flags_64 & 0x3U) != 0U) {
         if (hit_kind == 1) {
-            if (gCollisionHitProp != NULL) {
-                surface_mat = (s32)gCollisionHitProp->prop_def->surface_material;
+            if (Level_GetCollisionHitProp() != NULL) {
+                surface_mat = (s32)Level_GetCollisionHitProp()->prop_def->surface_material;
             }
-            if (gCollisionHitActor != NULL) {
-                surface_mat = (s32)gCollisionHitActor->prop_def->surface_material;
+            if (Level_GetCollisionHitActor() != NULL) {
+                surface_mat = (s32)Level_GetCollisionHitActor()->prop_def->surface_material;
             }
 
             {
@@ -676,8 +676,8 @@ void Projectile_StepFlight(WorldActor * proj_actor, ProjectileState * proj) {
                 decal_id = -1;
             }
 
-            if (gCollisionHitProp != NULL) {
-                if ((gCollisionHitProp->flags & 0x80U) != 0U) {
+            if (Level_GetCollisionHitProp() != NULL) {
+                if ((Level_GetCollisionHitProp()->flags & 0x80U) != 0U) {
                     WorldRoom * fade_room = proj_actor->room;
                     if ((fade_room != NULL) && (PropEffect_SpawnFadeController(fade_room) != NULL)) {
                         Vec3f down_dir = { 0.0f, -1.0f, 0.0f };
@@ -686,23 +686,23 @@ void Projectile_StepFlight(WorldActor * proj_actor, ProjectileState * proj) {
                         s32 shard_idx;
 
                         {
-                            void * sfx_pos = &gCollisionHitProp->pos;
+                            void * sfx_pos = &Level_GetCollisionHitProp()->pos;
                             Sfx_PlayBulletImpact(sfx_pos);
                         }
-                        gCollisionHitProp->flags_5C &= ~0x1C1U;
-                        gCollisionHitProp->flags &= ~0x80U;
-                        Matrix_BuildRotationAndInverse(gCollisionHitProp, (s32)(u64)&shard_mtx, 0);
+                        Level_GetCollisionHitProp()->flags_5C &= ~0x1C1U;
+                        Level_GetCollisionHitProp()->flags &= ~0x80U;
+                        Matrix_BuildRotationAndInverse(Level_GetCollisionHitProp(), (s32)(u64)&shard_mtx, 0);
 
                         for (shard_idx = 0; shard_idx < 8; shard_idx++) {
-                            CollisionAxisBounds * bnd = &gCollisionHitProp->prop_def->bounds;
+                            CollisionAxisBounds * bnd = &Level_GetCollisionHitProp()->prop_def->bounds;
                             Vec3f local_pt;
                             local_pt.x = Random_Float(bnd->max_x - bnd->min_x) + bnd->min_x;
                             local_pt.y = Random_Float(bnd->max_y - bnd->min_y) + bnd->min_y;
                             local_pt.z = Random_Float(bnd->max_z - bnd->min_z) + bnd->min_z;
                             Math_Matrix3x3RotateVec3InPlace(&shard_mtx, &local_pt);
-                            shard_pos.x = local_pt.x + gCollisionHitProp->pos.x;
-                            shard_pos.y = local_pt.y + gCollisionHitProp->pos.y;
-                            shard_pos.z = local_pt.z + gCollisionHitProp->pos.z;
+                            shard_pos.x = local_pt.x + Level_GetCollisionHitProp()->pos.x;
+                            shard_pos.y = local_pt.y + Level_GetCollisionHitProp()->pos.y;
+                            shard_pos.z = local_pt.z + Level_GetCollisionHitProp()->pos.z;
                             Vfx_SpawnDebrisBurst(proj_actor, &shard_pos.x, &down_dir, 1.0f, TwineRandom_Range(4U) + 4U);
                         }
                     }
@@ -710,17 +710,17 @@ void Projectile_StepFlight(WorldActor * proj_actor, ProjectileState * proj) {
                                                ((((fade_room->room_flags_58 >> 2) & 0x3FFFU) | 0x100U) << 2);
                 }
 
-                if ((gCollisionHitProp->flags & 0x20U) != 0U) {
+                if ((Level_GetCollisionHitProp()->flags & 0x20U) != 0U) {
                     Matrix3x3 trail_mtx;
                     Vec3f trail_vel;
-                    Matrix_BuildRotationAndInverse(gCollisionHitProp, (s32)(u64)&trail_mtx, 0);
+                    Matrix_BuildRotationAndInverse(Level_GetCollisionHitProp(), (s32)(u64)&trail_mtx, 0);
                     Math_Matrix3x3RotateVec3(&trail_mtx, &hit_normal, &trail_vel);
                     Vfx_SpawnTrailParticle(&hit_pos.x, &trail_vel, NULL, 0x13);
-                    gCollisionHitProp->flags &= ~0x20U;
+                    Level_GetCollisionHitProp()->flags &= ~0x20U;
                 }
             }
 
-            if ((decal_id != -1) && (gIsGamePausedFlag == 0) && ((gCollisionHitActor != NULL) || (gCollisionHitProp != NULL))) {
+            if ((decal_id != -1) && (gStageMenu_BootConfig == 0) && ((Level_GetCollisionHitActor() != NULL) || (Level_GetCollisionHitProp() != NULL))) {
                 SurfaceDecalNode * mark = Particle_AllocNode();
                 if (mark != NULL) {
                     Vec3f mark_n;
@@ -730,12 +730,12 @@ void Projectile_StepFlight(WorldActor * proj_actor, ProjectileState * proj) {
                     mark->pos = hit_pos;
                     ModelAsset_SetVisualEntry(mark, decal_id, 0x1B);
 
-                    if (gCollisionHitProp != NULL) {
+                    if (Level_GetCollisionHitProp() != NULL) {
                         Vec3f local_n;
                         local_n = hit_normal;
-                        if (((gCollisionHitProp->flags_5C >> 23) & 0x2U) != 0U) {
+                        if (((Level_GetCollisionHitProp()->flags_5C >> 23) & 0x2U) != 0U) {
                             Matrix3x3 mtx;
-                            Matrix_BuildRotationAndInverse(gCollisionHitProp, (s32)(u64)&mtx, 0);
+                            Matrix_BuildRotationAndInverse(Level_GetCollisionHitProp(), (s32)(u64)&mtx, 0);
                             Math_Matrix3x3RotateVec3(&mtx, &local_n, &mark_n);
                         } else {
                             mark_n = local_n;
@@ -747,7 +747,7 @@ void Projectile_StepFlight(WorldActor * proj_actor, ProjectileState * proj) {
                         ListNode_LinkOffset8(mark, proj_actor->room);
                     }
 
-                    if (gCollisionHitActor != NULL) {
+                    if (Level_GetCollisionHitActor() != NULL) {
                         Vec3f neg_rot;
                         s16 angles[3];
                         Matrix3x3 actor_mtx;
@@ -758,15 +758,15 @@ void Projectile_StepFlight(WorldActor * proj_actor, ProjectileState * proj) {
                         mark->flags = 0;
                         (void)neg_rot;
 
-                        angles[0] = (s16)(-gCollisionHitActor->rot.x);
-                        angles[1] = (s16)(-gCollisionHitActor->rot.y);
-                        angles[2] = (s16)(-gCollisionHitActor->rot.z);
+                        angles[0] = (s16)(-Level_GetCollisionHitActor()->rot.x);
+                        angles[1] = (s16)(-Level_GetCollisionHitActor()->rot.y);
+                        angles[2] = (s16)(-Level_GetCollisionHitActor()->rot.z);
                         Math_Matrix3x3FromEulerYXZ(angles, &actor_mtx);
-                        mark->pos.x -= gCollisionHitActor->pos.x;
-                        mark->pos.y -= gCollisionHitActor->pos.y;
-                        mark->pos.z -= gCollisionHitActor->pos.z;
+                        mark->pos.x -= Level_GetCollisionHitActor()->pos.x;
+                        mark->pos.y -= Level_GetCollisionHitActor()->pos.y;
+                        mark->pos.z -= Level_GetCollisionHitActor()->pos.z;
                         Math_Matrix3x3TransformVec3InPlace(&actor_mtx, &mark->pos);
-                        ListNode_InsertBeforeOffset8(mark, gCollisionHitActor);
+                        ListNode_InsertBeforeOffset8(mark, Level_GetCollisionHitActor());
                     }
                 }
             }
@@ -779,8 +779,8 @@ void Projectile_StepFlight(WorldActor * proj_actor, ProjectileState * proj) {
                 f32 dot2;
                 Matrix3x3 reflect_mtx;
 
-                if ((gCollisionHitProp != NULL) && (((gCollisionHitProp->flags_5C >> 23) & 0x2U) != 0U)) {
-                    Matrix_BuildRotationAndInverse(gCollisionHitProp, (s32)(u64)&reflect_mtx, 0);
+                if ((Level_GetCollisionHitProp() != NULL) && (((Level_GetCollisionHitProp()->flags_5C >> 23) & 0x2U) != 0U)) {
+                    Matrix_BuildRotationAndInverse(Level_GetCollisionHitProp(), (s32)(u64)&reflect_mtx, 0);
                     Math_Matrix3x3RotateVec3InPlace(&reflect_mtx, &bounce_normal);
                 }
 
@@ -810,27 +810,27 @@ void Projectile_StepFlight(WorldActor * proj_actor, ProjectileState * proj) {
                     proj->dir.z = reflect_dir.z * scale;
                 }
 
-                if (gCollisionHitProp != NULL) {
-                    s32 max_debris = (gIsGamePausedFlag != 0) ? 4 : 8;
-                    s32 max_sparks = (gIsGamePausedFlag != 0) ? 2 : 6;
-                    s32 max_chips = (gIsGamePausedFlag != 0) ? 1 : 3;
+                if (Level_GetCollisionHitProp() != NULL) {
+                    s32 max_debris = (gStageMenu_BootConfig != 0) ? 4 : 8;
+                    s32 max_sparks = (gStageMenu_BootConfig != 0) ? 2 : 6;
+                    s32 max_chips = (gStageMenu_BootConfig != 0) ? 1 : 3;
 
-                    if ((gCollisionHitProp->flags & 0x4U) != 0U) {
+                    if ((Level_GetCollisionHitProp()->flags & 0x4U) != 0U) {
                         Vfx_SpawnDebrisBurst(proj_actor, &next_pos.x, &bounce_normal, 1.0f, (u32)max_debris + TwineRandom_Range((u32)max_debris));
                     }
-                    if ((gCollisionHitProp->flags & 0x1U) != 0U) {
+                    if ((Level_GetCollisionHitProp()->flags & 0x1U) != 0U) {
                         Vfx_SpawnSparkBurst(proj_actor, &next_pos.x, 6.0f, TwineRandom_Range((u32)max_chips), 0x13, 0x1B);
                     }
-                    if ((gCollisionHitProp->flags & 0x8U) != 0U) {
+                    if ((Level_GetCollisionHitProp()->flags & 0x8U) != 0U) {
                         Vfx_SpawnSparkBurst(proj_actor, &next_pos.x, 6.0f, TwineRandom_Range((u32)max_sparks), 0x15, 0x1B);
                     }
-                    if ((gCollisionHitProp->flags & 0x10U) != 0U) {
+                    if ((Level_GetCollisionHitProp()->flags & 0x10U) != 0U) {
                         Vfx_SpawnSparkBurst(proj_actor, &next_pos.x, 6.0f, TwineRandom_Range((u32)max_sparks), 0x14, 0x1B);
                         if (TwineRandom_Range(2U) == 0U) {
                             Vfx_SpawnDebrisBurst(proj_actor, &next_pos.x, &bounce_normal, 1.0f, 2U + TwineRandom_Range(2U));
                         }
                     }
-                    if ((gCollisionHitProp->flags & 0x40U) != 0U) {
+                    if ((Level_GetCollisionHitProp()->flags & 0x40U) != 0U) {
                         Vfx_SpawnSparkBurst(proj_actor, &next_pos.x, 6.0f, TwineRandom_Range((u32)max_chips), 0x12, 0x1B);
                         {
                             void * sfx_pos = &next_pos;
@@ -841,27 +841,27 @@ void Projectile_StepFlight(WorldActor * proj_actor, ProjectileState * proj) {
                             }
                         }
                     }
-                } else if (gCollisionHitActor != NULL) {
-                    s32 max_debris = (gIsGamePausedFlag != 0) ? 4 : 8;
-                    s32 max_sparks = (gIsGamePausedFlag != 0) ? 2 : 6;
-                    s32 max_chips = (gIsGamePausedFlag != 0) ? 1 : 3;
+                } else if (Level_GetCollisionHitActor() != NULL) {
+                    s32 max_debris = (gStageMenu_BootConfig != 0) ? 4 : 8;
+                    s32 max_sparks = (gStageMenu_BootConfig != 0) ? 2 : 6;
+                    s32 max_chips = (gStageMenu_BootConfig != 0) ? 1 : 3;
 
-                    if ((gCollisionHitActor->flags_5C & 0x4U) != 0U) {
+                    if ((Level_GetCollisionHitActor()->flags_5C & 0x4U) != 0U) {
                         Vfx_SpawnDebrisBurst(proj_actor, &next_pos.x, &bounce_normal, 1.0f, (u32)max_debris + TwineRandom_Range((u32)max_debris));
                     }
-                    if ((gCollisionHitActor->flags_5C & 0x1U) != 0U) {
+                    if ((Level_GetCollisionHitActor()->flags_5C & 0x1U) != 0U) {
                         Vfx_SpawnSparkBurst(proj_actor, &next_pos.x, 6.0f, TwineRandom_Range((u32)max_chips), 0x13, 0x1B);
                     }
-                    if ((gCollisionHitActor->flags_5C & 0x8U) != 0U) {
+                    if ((Level_GetCollisionHitActor()->flags_5C & 0x8U) != 0U) {
                         Vfx_SpawnSparkBurst(proj_actor, &next_pos.x, 6.0f, TwineRandom_Range((u32)max_sparks), 0x15, 0x1B);
                     }
-                    if ((gCollisionHitActor->flags_5C & 0x10U) != 0U) {
+                    if ((Level_GetCollisionHitActor()->flags_5C & 0x10U) != 0U) {
                         Vfx_SpawnSparkBurst(proj_actor, &next_pos.x, 6.0f, TwineRandom_Range((u32)max_sparks), 0x14, 0x1B);
                         if (TwineRandom_Range(4U) == 0U) {
                             Vfx_SpawnDebrisBurst(proj_actor, &next_pos.x, &bounce_normal, 1.0f, 2U + TwineRandom_Range(2U));
                         }
                     }
-                    if ((gCollisionHitActor->flags_5C & 0x40U) != 0U) {
+                    if ((Level_GetCollisionHitActor()->flags_5C & 0x40U) != 0U) {
                         Vfx_SpawnSparkBurst(proj_actor, &next_pos.x, 6.0f, TwineRandom_Range((u32)max_chips), 0x12, 0x1B);
                         {
                             void * sfx_pos = &next_pos;
@@ -876,7 +876,7 @@ void Projectile_StepFlight(WorldActor * proj_actor, ProjectileState * proj) {
 
                 if ((proj->def->flags_64 & 0x8U) != 0U) {
                     u32 chance = 12U;
-                    if ((gCollisionHitProp != NULL) && ((gCollisionHitProp->flags & 0x4U) != 0U)) {
+                    if ((Level_GetCollisionHitProp() != NULL) && ((Level_GetCollisionHitProp()->flags & 0x4U) != 0U)) {
                         chance = 2U;
                     }
                     if (TwineRandom_Range(chance) == 0U) {
@@ -947,9 +947,9 @@ void Projectile_StepFlight(WorldActor * proj_actor, ProjectileState * proj) {
                 }
                 pose->blast_attacker_68 = Portal_PackFlagsAsPtr(proj->flags_24);
                 if (((hit_target->state_flags & 0x42U) == 2U) && ((proj->flags_24 & 0x82000U) == 0U)) {
-                    gGlassShatterCount += 1;
+                    gSaveData_ResetPlayerProfile_State_8 += 1;
                 }
-            } else if ((hit_target->actor_type != 0) && (hit_target->actor_type < 4) && (gLevelShowLockedMsgFlag != 0)) {
+            } else if ((hit_target->actor_type != 0) && (hit_target->actor_type < 4) && (gGame_MainLoopTick_Buffer_5[0] != 0)) {
                 ActorPoseState * pose = hit_target->extra_state;
                 Vec3_Copy(&proj->prev_pos, &pose->blast_pos_1A0);
                 if ((proj->flags_28 & 0x20000000U) == 0U) {
@@ -974,9 +974,9 @@ void Projectile_StepFlight(WorldActor * proj_actor, ProjectileState * proj) {
 
     if (((proj->def->flags_60 & 0x8U) != 0U) && (proj->player_slot != -1)) {
         Vec3f aim_delta;
-        aim_delta.x = gPlayerAimTargetPos[proj->player_slot].x - proj_actor->pos.x;
-        aim_delta.y = gPlayerAimTargetPos[proj->player_slot].y - proj_actor->pos.y;
-        aim_delta.z = gPlayerAimTargetPos[proj->player_slot].z - proj_actor->pos.z;
+        aim_delta.x = Level_GetPlayerAimTargetPos()[proj->player_slot].x - proj_actor->pos.x;
+        aim_delta.y = Level_GetPlayerAimTargetPos()[proj->player_slot].y - proj_actor->pos.y;
+        aim_delta.z = Level_GetPlayerAimTargetPos()[proj->player_slot].z - proj_actor->pos.z;
 
         if (proj_actor->homing_locked == 0) {
             f32 horiz = Vec2_LengthApprox(aim_delta.x, aim_delta.z);
@@ -1009,10 +1009,10 @@ void Projectile_StepFlight(WorldActor * proj_actor, ProjectileState * proj) {
         cam_pos.x -= proj->dir.x * 0.2f;
         cam_pos.y -= proj->dir.y * 0.2f;
         cam_pos.z -= proj->dir.z * 0.2f;
-        gPlayerCamera2->rot_rad.x = proj_actor->rot.x * 0.0015339808f;
-        gPlayerCamera2->rot_rad.y = proj_actor->rot.y * 0.0015339808f;
-        gPlayerCamera2->rot_rad.z = (proj_actor->rot.z * 0.0015339808f) + 3.14159274f;
-        gPlayerCamera2->pos = cam_pos;
+        Level_GetPlayerCamera2()->rot_rad.x = proj_actor->rot.x * 0.0015339808f;
+        Level_GetPlayerCamera2()->rot_rad.y = proj_actor->rot.y * 0.0015339808f;
+        Level_GetPlayerCamera2()->rot_rad.z = (proj_actor->rot.z * 0.0015339808f) + 3.14159274f;
+        Level_GetPlayerCamera2()->pos = cam_pos;
     }
 
     if (portal_room != NULL) {

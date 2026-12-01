@@ -86,11 +86,11 @@ void PropEffect_SpawnDebrisShard(void * source_actor, void * vel) {
     base_vel.y = in_vel[1];
     base_vel.z = in_vel[2];
     shard->owner_actor = src;
-    bounds_entry = &gPropModelBoundsTable[bounds_idx];
+    bounds_entry = &Level_GetPropModelBoundsTable()[bounds_idx];
 
-    if (gCameraSlots[player_slot] != NULL) {
-        pitch_deg = -(gCameraSlots[player_slot]->rot_rad.x * 651.8986206f);
-        yaw_deg = gCameraSlots[player_slot]->rot_rad.y * 651.8986206f;
+    if (Level_GetCameraSlots()[player_slot] != NULL) {
+        pitch_deg = -(Level_GetCameraSlots()[player_slot]->rot_rad.x * 651.8986206f);
+        yaw_deg = Level_GetCameraSlots()[player_slot]->rot_rad.y * 651.8986206f;
     } else {
         pitch_deg = 0.0f;
         yaw_deg = 0.0f;
@@ -115,10 +115,10 @@ void PropEffect_SpawnDebrisShard(void * source_actor, void * vel) {
     base_vel.y = -base_vel.y;
     Math_Matrix3x3TransformVec3InPlace(&cam_mtx, &base_vel);
 
-    if (gCameraSlots[player_slot] != NULL) {
-        base_vel.x += gCameraSlots[player_slot]->pos.x;
-        base_vel.y += gCameraSlots[player_slot]->pos.y;
-        base_vel.z += gCameraSlots[player_slot]->pos.z;
+    if (Level_GetCameraSlots()[player_slot] != NULL) {
+        base_vel.x += Level_GetCameraSlots()[player_slot]->pos.x;
+        base_vel.y += Level_GetCameraSlots()[player_slot]->pos.y;
+        base_vel.z += Level_GetCameraSlots()[player_slot]->pos.z;
     }
 
     shard->actor_type = 0x27;

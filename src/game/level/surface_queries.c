@@ -108,7 +108,7 @@ void Surface_ApplyHitImpact(
 
                     if ((u32)(actor->actor_type - 2) < 2U) {
                         ActorPoseState * pose = actor->extra_state;
-                        f32 dmg_scale = (gIsGamePausedFlag != 0) ? damage : (damage * 0.25f);
+                        f32 dmg_scale = (gStageMenu_BootConfig != 0) ? damage : (damage * 0.25f);
                         f32 scaled_dmg = falloff * dmg_scale;
 
                         actor->state_flags = (u32)hit_flags;
@@ -334,7 +334,7 @@ void * Surface_ResolveBulletImpact(
         return NULL;
     }
 
-    cur_room->mesh_hdr->frame_stamp = gCollisionRoomFrameStamp;
+    cur_room->mesh_hdr->frame_stamp = gCamera_RenderSceneForViewport_Counter;
     delta.x = seg_end[0] - hit_pos[0];
     delta.y = seg_end[1] - hit_pos[1];
     delta.z = seg_end[2] - hit_pos[2];
@@ -345,7 +345,7 @@ void * Surface_ResolveBulletImpact(
         WorldRoom * neighbor_room = node->room;
         RoomStaticProp * prop = node->bounds_prop;
 
-        if (neighbor_room->mesh_hdr->frame_stamp != gCollisionRoomFrameStamp) {
+        if (neighbor_room->mesh_hdr->frame_stamp != gCamera_RenderSceneForViewport_Counter) {
             RoomStaticPropDef * prop_def = prop->prop_def;
 
             if (prop_def != NULL) {

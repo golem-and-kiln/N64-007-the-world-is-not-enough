@@ -444,7 +444,7 @@ void Menu_UpdateWidescreenOption(void) {
 
     StageMenu_HandleNavigationInput();
     if (menu_ctx->dirty_flag != 0U) {
-        u16 text_id = (gMenu_OpenOptionsAudio_Buffer_1[0] == 0U) ? 0x1AU : 0x1BU;
+        u16 text_id = (gWidescreenEnabledFlag[0] == 0U) ? 0x1AU : 0x1BU;
 
         StageMenu_FormatEntryText(
             &menu_ctx->active_widget[1],

@@ -3,6 +3,9 @@
 
 #include "common.h"
 #include "types/twine_structs.h"
+#include "types/twine_globals.h"
+
+#define PROJ_SPARK_COLOR_OUTER ((0x80U << 24) | 0x10U)
 
 typedef struct WorldRoom WorldRoom;
 typedef struct RoomPortal RoomPortal;
@@ -621,40 +624,63 @@ struct WorldCamera {
     u16 pad_142;
 };
 
-/* Semantic globals mapped in world_and_collision.json */
-extern WorldRoom * gDefaultWorldRoom;
-extern u8 gBootActorFadeLut[];
-extern s32 gIsGamePausedFlag;
-extern s32 gViewportDoubleHeightFlag;
-extern WorldCamera * gCameraSlots[6];
-extern WorldCamera * gPlayerCamera2;
-extern s32 gViewportMode;
-extern u8 gSplitscreenActiveFlag;
-extern u8 gWidescreenEnabledFlag;
-extern u16 gCollisionRoomFrameStamp;
-extern s32 gCollisionActorTypeGate;
-extern WorldActor * gCollisionHitActor;
-extern WorldActor * gCollisionSolidActor;
-extern RoomStaticProp * gCollisionHitProp;
-extern RoomStaticProp * gCollisionFloorProp;
-extern f32 gCollisionGridCellTMinX;
-extern f32 gCollisionGridCellTMaxX;
-extern f32 gCollisionGridCellTMinZ;
-extern f32 gCollisionGridCellTMaxZ;
+/* Typed inline accessors over canonical globals in types/twine_globals.h */
 extern ActorHitZoneEntry gActorHitZoneTable[];
-extern u8 gSurfaceMaterialColorLut[];
-extern u8 gSurfaceMaterialSpecLut[];
-extern Vec3f gPlayerAimTargetPos[4];
-extern WorldActor * gPlayerActorSlots[4];
-extern WorldActor * gLastProjectileHitOwner;
-extern u8 gPlayerHitFlashFlag;
-extern s32 gGlassShatterCount;
-extern s8 gPlatformSineLut[128];
-extern u8 gLevelTriggerFlags[256];
-extern WorldActor * gActiveMoverActor;
-extern s8 gLevelShowLockedMsgFlag;
-extern PropModelBoundsEntry gPropModelBoundsTable[];
 
+static inline WorldRoom * Level_GetDefaultWorldRoom(void) {
+    return (WorldRoom *)(uintptr_t)gAi_WorldRootPtr;
+}
+static inline WorldCamera ** Level_GetCameraSlots(void) {
+    return (WorldCamera **)(uintptr_t)&gAi_CameraArray;
+}
+static inline WorldCamera * Level_GetPlayerCamera2(void) {
+    return (WorldCamera *)(uintptr_t)gCamera_PlayerState;
+}
+static inline WorldActor * Level_GetCollisionHitActor(void) {
+    return (WorldActor *)(uintptr_t)gAi_GrappleTargetActor;
+}
+static inline void Level_SetCollisionHitActor(WorldActor * actor) {
+    gAi_GrappleTargetActor = (s32)(uintptr_t)actor;
+}
+static inline void Level_SetCollisionSolidActor(WorldActor * actor) {
+    gAi_RemoteHazardActor = (u32)(uintptr_t)actor;
+}
+static inline RoomStaticProp * Level_GetCollisionHitProp(void) {
+    return (RoomStaticProp *)(uintptr_t)gAi_HitTri;
+}
+static inline void Level_SetCollisionHitProp(RoomStaticProp * prop) {
+    gAi_HitTri = (s32)(uintptr_t)prop;
+}
+static inline void Level_SetCollisionFloorProp(RoomStaticProp * prop) {
+    gVfx_SpawnDustCloud_Ptr = (s32)(uintptr_t)prop;
+}
+static inline void Level_SetLastProjectileHitOwner(WorldActor * actor) {
+    gPlayer_ActiveGuardTarget = (u32)(uintptr_t)actor;
+}
+static inline void Level_SetActiveMoverActor(WorldActor * actor) {
+    gAi_CrushDoorActor = (s32)(uintptr_t)actor;
+}
+static inline WorldActor ** Level_GetPlayerActorSlots(void) {
+    return (WorldActor **)(uintptr_t)&gAi_MainPlayerActor;
+}
+static inline Vec3f * Level_GetPlayerAimTargetPos(void) {
+    return (Vec3f *)(uintptr_t)&gAimCachePos;
+}
+static inline u8 * Level_GetLevelTriggerFlags(void) {
+    return (u8 *)(uintptr_t)&gAi_MissionFlagTable;
+}
+static inline const s8 * Level_GetPlatformSineLut(void) {
+    return (const s8 *)(uintptr_t)&gCamera_VisorWobbleTable;
+}
+static inline const u8 * Level_GetSurfaceMaterialColorLut(void) {
+    return (const u8 *)(uintptr_t)&gInput_SfxMinDistTable;
+}
+static inline const u8 * Level_GetSurfaceMaterialSpecLut(void) {
+    return (const u8 *)(uintptr_t)&gInput_SfxMaxDistTable;
+}
+static inline PropModelBoundsEntry * Level_GetPropModelBoundsTable(void) {
+    return (PropModelBoundsEntry *)(uintptr_t)&gAi_WeaponDef;
+}
 
 /* Shared internal helpers/state across split subsystem modules. */
 void * Portal_PackFlagsAsPtr(u32 flags);

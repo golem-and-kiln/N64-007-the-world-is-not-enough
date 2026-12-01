@@ -302,7 +302,7 @@ void SaveData_ResetPlayerProfile(void) {
     gVideo_SetExpansionPakHiRes_State_2 = 0;
     gVideo_SetExpansionPakHiRes_State_3 = 0;
     gVideo_ApplyBrightnessGamma_Buffer[0] = 0U;
-    gMenu_OpenOptionsAudio_Buffer_1[0] = 0U;
+    gWidescreenEnabledFlag[0] = 0U;
     gHud_QueueTextMessage_Buffer[0] = 0U;
     gMenu_OpenOptionsAudio_Buffer_2[0] = (gRender_DrawFrameScene_Flag_1 == 0) ? 1U : 0U;
 
@@ -482,7 +482,7 @@ void SaveData_DecodeProfileBitStream(void) {
     gStage_LiveGameFlags[0] = (u8)BitStream_GetBits(bs, 1, 2);
     gVideo_ApplyBrightnessGamma_Buffer[0] = (u8)BitStream_GetBits(bs, 1, 6);
     gHud_QueueTextMessage_Buffer[0] = (u8)BitStream_GetBits(bs, 1, 1);
-    gMenu_OpenOptionsAudio_Buffer_1[0] = (u8)BitStream_GetBits(bs, 1, 1);
+    gWidescreenEnabledFlag[0] = (u8)BitStream_GetBits(bs, 1, 1);
     gMenu_OpenOptionsAudio_Buffer_2[0] = (u8)BitStream_GetBits(bs, 1, 2);
     gSfx_Play2D_Flag = BitStream_GetBits(bs, 4, 1);
     gSaveData_BackupConfigBlock_Buffer_1[0] = (u8)BitStream_GetBits(bs, 1, 4);
@@ -574,7 +574,7 @@ void SaveData_EncodeProfileBitStream(void) {
     BitStream_PutBits(bs, (u32)gStage_LiveGameFlags[0], 1, 2U);
     BitStream_PutBits(bs, (u32)gVideo_ApplyBrightnessGamma_Buffer[0], 1, 6U);
     BitStream_PutBits(bs, (u32)gHud_QueueTextMessage_Buffer[0], 1, 1U);
-    BitStream_PutBits(bs, (u32)gMenu_OpenOptionsAudio_Buffer_1[0], 1, 1U);
+    BitStream_PutBits(bs, (u32)gWidescreenEnabledFlag[0], 1, 1U);
     BitStream_PutBits(bs, (u32)gMenu_OpenOptionsAudio_Buffer_2[0], 1, 2U);
     BitStream_PutBits(bs, (u32)gSfx_Play2D_Flag, 4, 1U);
     BitStream_PutBits(bs, (u32)gSaveData_BackupConfigBlock_Buffer_1[0], 1, 4U);

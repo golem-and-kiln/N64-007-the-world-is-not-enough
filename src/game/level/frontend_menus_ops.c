@@ -402,7 +402,7 @@ void Menu_UpdateFrontendAudioPanel(void) {
     }
 
     if ((w_hires != NULL) && (w_wide != NULL) && (w_sight != NULL)) {
-        text_id = (gMenu_OpenOptionsAudio_Buffer_1[0] != 0U) ? 0x1BU : 0x1AU;
+        text_id = (gWidescreenEnabledFlag[0] != 0U) ? 0x1BU : 0x1AU;
         StageMenu_FormatEntryText(w_wide, StageMenu_StrArg(kStr_s_2A80), (s32)(uintptr_t)(Text_GetStringPtr((s32)text_id, NULL)), 0);
 
         if (gVideo_ClearFramebuffers_Flag != 0) {

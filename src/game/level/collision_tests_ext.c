@@ -147,8 +147,8 @@ s32 Collision_ResolveSphereSlide(
         return FALSE;
     }
 
-    gCollisionRoomFrameStamp++;
-    stamp = gCollisionRoomFrameStamp;
+    gCamera_RenderSceneForViewport_Counter++;
+    stamp = gCamera_RenderSceneForViewport_Counter;
     neighbor_head = cur_room->mesh_hdr->neighbor_rooms;
     neighbor_cur = neighbor_head;
 
@@ -375,15 +375,15 @@ static s32 Collision_MoveSlideInternal(
     (void)start_pos;
     (void)gravity;
 
-    gCollisionHitActor = NULL;
-    gCollisionSolidActor = NULL;
+    Level_SetCollisionHitActor(NULL);
+    Level_SetCollisionSolidActor(NULL);
 
     if (cur_room == NULL) {
         return FALSE;
     }
 
-    gCollisionRoomFrameStamp++;
-    stamp = gCollisionRoomFrameStamp;
+    gCamera_RenderSceneForViewport_Counter++;
+    stamp = gCamera_RenderSceneForViewport_Counter;
     neighbor_cur = cur_room->mesh_hdr->neighbor_rooms;
 
     while (cur_room != NULL) {
@@ -469,8 +469,8 @@ static s32 Collision_MoveSlideInternal(
                                     TRUE,
                                     &fwd_mtx,
                                     TRUE)) {
-                                gCollisionHitActor = other;
-                                gCollisionSolidActor = other;
+                                Level_SetCollisionHitActor(other);
+                                Level_SetCollisionSolidActor(other);
                                 hit_any = TRUE;
                             }
                         }
@@ -550,27 +550,27 @@ static s32 Collision_MoveSlideInternal(
             prop = prop->next;
         }
 
-        if (gCollisionHitActor != NULL) {
+        if (Level_GetCollisionHitActor() != NULL) {
             if (out_ground != NULL) {
-                if ((gCollisionHitActor->actor_type == 0xD) ||
-                    (gCollisionHitActor->actor_type == 0x3D) ||
-                    (gCollisionHitActor->actor_type == 0x53)) {
+                if ((Level_GetCollisionHitActor()->actor_type == 0xD) ||
+                    (Level_GetCollisionHitActor()->actor_type == 0x3D) ||
+                    (Level_GetCollisionHitActor()->actor_type == 0x53)) {
                     *out_ground = 0x20;
-                } else if (gCollisionHitActor->actor_type == 0xB) {
-                    ActorPoseState * hit_pose = gCollisionHitActor->extra_state;
+                } else if (Level_GetCollisionHitActor()->actor_type == 0xB) {
+                    ActorPoseState * hit_pose = Level_GetCollisionHitActor()->extra_state;
                     if ((hit_pose->state_4A - 4U) < 2U) {
                         *out_ground = 0x10;
                     }
                 }
             }
             if (out_hit_actor != NULL) {
-                *out_hit_actor = gCollisionHitActor;
+                *out_hit_actor = Level_GetCollisionHitActor();
             }
-            gCollisionHitActor->state_flags |= (u32)move_flags;
+            Level_GetCollisionHitActor()->state_flags |= (u32)move_flags;
             if (cur_room == init_room) {
-                gCollisionHitActor->state_flags |= 0x8U;
+                Level_GetCollisionHitActor()->state_flags |= 0x8U;
             } else {
-                gCollisionHitActor->state_flags &= ~0x8U;
+                Level_GetCollisionHitActor()->state_flags &= ~0x8U;
             }
         }
 

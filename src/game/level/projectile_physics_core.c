@@ -130,14 +130,14 @@ void * Projectile_SpawnAndFire(
     actor->actor_type = 6;
     proj->tracer_camera_actor = NULL;
     if ((proj_def->flags_60 & 0x8U) != 0U) {
-        if (((damage_flags & 0x80000) == 0) && (gIsGamePausedFlag == 0)) {
+        if (((damage_flags & 0x80000) == 0) && (gStageMenu_BootConfig == 0)) {
             WorldActor * tracer_cam = Camera_SpawnPlayerCameraActor(&actor->pos, NULL, 0x1E);
             proj->tracer_camera_actor = tracer_cam;
             tracer_cam->owner_actor = actor;
             if (proj->tracer_camera_actor != NULL) {
-                Camera_SnapToActorPose(actor, gPlayerCamera2);
-                gPlayerCamera2->prev_pos = gPlayerCamera2->pos;
-                gPlayerCamera2->tracked_room = owner_actor->room;
+                Camera_SnapToActorPose(actor, Level_GetPlayerCamera2());
+                Level_GetPlayerCamera2()->prev_pos = Level_GetPlayerCamera2()->pos;
+                Level_GetPlayerCamera2()->tracked_room = owner_actor->room;
             }
         }
         actor->actor_type = 7;
@@ -151,8 +151,8 @@ void * Projectile_SpawnAndFire(
         proj->sfx_state_53 = 0U;
         proj->sfx_state_56 = 1U;
         proj->sound_id = sfx_id;
-        proj->sfx_param_48 = (f32)gSurfaceMaterialColorLut[sfx_id];
-        proj->sfx_param_4C = (f32)gSurfaceMaterialSpecLut[sfx_id];
+        proj->sfx_param_48 = (f32)Level_GetSurfaceMaterialColorLut()[sfx_id];
+        proj->sfx_param_4C = (f32)Level_GetSurfaceMaterialSpecLut()[sfx_id];
         proj->sfx_handle = -1;
         proj->sfx_param_40 = 1000.0f;
         proj->sfx_param_44 = 1000.0f;
@@ -210,14 +210,14 @@ s32 Projectile_ApplyHitToTarget(void * unused_ctx, void * projectile, void * hit
 
     (void)unused_ctx;
 
-    if ((gCollisionHitProp != NULL) && ((gCollisionHitProp->flags & 0x300000U) != 0U)) {
-        void * prop_handle = gCollisionHitProp;
+    if ((Level_GetCollisionHitProp() != NULL) && ((Level_GetCollisionHitProp()->flags & 0x300000U) != 0U)) {
+        void * prop_handle = Level_GetCollisionHitProp();
         Surface_DamageProp(proj_actor->room, prop_handle, hit_pos, proj->def->damage, Portal_PackFlagsAsPtr(proj->flags_24));
         return 1;
     }
 
-    if ((gCollisionHitActor != NULL) && ((gCollisionHitActor->flags_5C & 0x300000U) != 0U)) {
-        Surface_DamageActor(gCollisionHitActor, hit_pos, proj->def->damage, Portal_PackFlagsAsPtr(proj->flags_24));
+    if ((Level_GetCollisionHitActor() != NULL) && ((Level_GetCollisionHitActor()->flags_5C & 0x300000U) != 0U)) {
+        Surface_DamageActor(Level_GetCollisionHitActor(), hit_pos, proj->def->damage, Portal_PackFlagsAsPtr(proj->flags_24));
         return 1;
     }
 

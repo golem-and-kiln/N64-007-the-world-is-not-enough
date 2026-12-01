@@ -144,7 +144,7 @@ void * Platform_SpawnMoverActor(
     }
 
     mover->text_id = text_id;
-    WorldRoom_AssignActorToRoom(gDefaultWorldRoom->actors_head, actor, 0U);
+    WorldRoom_AssignActorToRoom(Level_GetDefaultWorldRoom()->actors_head, actor, 0U);
     return actor;
 }
 
@@ -253,7 +253,7 @@ s32 Platform_AdvanceSmoothWaypoint(void * actor, s32 step_dir, s32 duration, s32
 static void Platform_QueueLockedMessage(WorldActor * mover_actor, PlatformState * mover) {
     u8 * msg_text = Text_GetStringPtr((s32)(u16)mover->text_id, NULL);
     void * sfx_pos = &mover_actor->pos;
-    Hud_QueueTextMessage(0, gCameraSlots[0], msg_text, -1, -1, 1, 0, 0, 5, 0, 0x3C);
+    Hud_QueueTextMessage(0, Level_GetCameraSlots()[0], msg_text, -1, -1, 1, 0, 0, 5, 0, 0x3C);
     Sfx_PlayAtPosById(9, sfx_pos);
 }
 
@@ -268,20 +268,20 @@ static void Platform_DoorSwitchUpdate(
             u32 mask;
 
             if (mover->open_sfx_or_trigger != 0U) {
-                gLevelTriggerFlags[mover->open_sfx_or_trigger] = 0U;
+                Level_GetLevelTriggerFlags()[mover->open_sfx_or_trigger] = 0U;
             }
             if (mover->trigger_activated != 0U) {
-                gLevelTriggerFlags[mover->trigger_activated] = 1U;
+                Level_GetLevelTriggerFlags()[mover->trigger_activated] = 1U;
             }
-            if ((mover->trigger_start != 0U) && (gLevelTriggerFlags[mover->trigger_start] == 1U)) {
+            if ((mover->trigger_start != 0U) && (Level_GetLevelTriggerFlags()[mover->trigger_start] == 1U)) {
                 if (mover->trigger_activated != 0U) {
-                    gLevelTriggerFlags[mover->trigger_activated] = 0U;
+                    Level_GetLevelTriggerFlags()[mover->trigger_activated] = 0U;
                 }
                 if (mover->trigger_start != 0U) {
-                    gLevelTriggerFlags[mover->trigger_start] = 1U;
+                    Level_GetLevelTriggerFlags()[mover->trigger_start] = 1U;
                 }
                 if (mover->open_sfx_or_trigger != 0U) {
-                    gLevelTriggerFlags[mover->open_sfx_or_trigger] = 2U;
+                    Level_GetLevelTriggerFlags()[mover->open_sfx_or_trigger] = 2U;
                 }
                 mover_actor->sub_state = MOVER_DOOR_STATE_OPENING_A;
                 mover->phase = 0.0f;
@@ -297,7 +297,7 @@ static void Platform_DoorSwitchUpdate(
         }
         case MOVER_DOOR_STATE_CHECK_LOCK: {
             u32 mask;
-            s32 triggered = (mover->trigger_start != 0U) && (gLevelTriggerFlags[mover->trigger_start] == 1U);
+            s32 triggered = (mover->trigger_start != 0U) && (Level_GetLevelTriggerFlags()[mover->trigger_start] == 1U);
 
             if (!triggered) {
                 mask = (u32)Actor_GetTypeMaskBit((u8)mover->interact_mask);
@@ -309,13 +309,13 @@ static void Platform_DoorSwitchUpdate(
 
             if (triggered) {
                 if (mover->trigger_activated != 0U) {
-                    gLevelTriggerFlags[mover->trigger_activated] = 0U;
+                    Level_GetLevelTriggerFlags()[mover->trigger_activated] = 0U;
                 }
                 if (mover->trigger_start != 0U) {
-                    gLevelTriggerFlags[mover->trigger_start] = 1U;
+                    Level_GetLevelTriggerFlags()[mover->trigger_start] = 1U;
                 }
                 if (mover->open_sfx_or_trigger != 0U) {
-                    gLevelTriggerFlags[mover->open_sfx_or_trigger] = 2U;
+                    Level_GetLevelTriggerFlags()[mover->open_sfx_or_trigger] = 2U;
                 }
                 mover_actor->sub_state = MOVER_DOOR_STATE_OPENING_A;
                 mover->phase = 0.0f;
@@ -323,7 +323,7 @@ static void Platform_DoorSwitchUpdate(
             break;
         }
         case MOVER_DOOR_STATE_OPENING_A:
-            if ((mover->wait_ticks_or_trigger == 0U) || (gLevelTriggerFlags[mover->wait_ticks_or_trigger] == 0U)) {
+            if ((mover->wait_ticks_or_trigger == 0U) || (Level_GetLevelTriggerFlags()[mover->wait_ticks_or_trigger] == 0U)) {
                 mover_actor->sub_state = MOVER_DOOR_STATE_OPENING_B;
                 if (mover->close_sfx_id != 0U) {
                     void * sfx_pos = &mover_actor->pos;
@@ -348,7 +348,7 @@ static void Platform_DoorSwitchUpdate(
         case MOVER_DOOR_STATE_HOLD_OPEN:
             mover_actor->sub_state = MOVER_DOOR_STATE_WAIT_TRIGGER;
             if (mover->trigger_done != 0U) {
-                gLevelTriggerFlags[mover->trigger_done] = 1U;
+                Level_GetLevelTriggerFlags()[mover->trigger_done] = 1U;
             }
             mover->phase = 300.0f;
             if (mover->close_sfx_id != 0U) {
@@ -359,13 +359,13 @@ static void Platform_DoorSwitchUpdate(
             s32 should_close = 0;
 
             if (mover->open_sfx_or_trigger != 0U) {
-                gLevelTriggerFlags[mover->open_sfx_or_trigger] = 1U;
+                Level_GetLevelTriggerFlags()[mover->open_sfx_or_trigger] = 1U;
             }
             if (mover->trigger_done != 0U) {
-                gLevelTriggerFlags[mover->trigger_done] = 1U;
+                Level_GetLevelTriggerFlags()[mover->trigger_done] = 1U;
             }
 
-            if ((mover->trigger_start != 0U) && (gLevelTriggerFlags[mover->trigger_start] == 0U)) {
+            if ((mover->trigger_start != 0U) && (Level_GetLevelTriggerFlags()[mover->trigger_start] == 0U)) {
                 should_close = 1;
             } else if (mover->behavior_mode == elevator_mode) {
                 mover->phase -= 1.0f;
@@ -376,13 +376,13 @@ static void Platform_DoorSwitchUpdate(
 
             if (should_close) {
                 if (mover->trigger_done != 0U) {
-                    gLevelTriggerFlags[mover->trigger_done] = 0U;
+                    Level_GetLevelTriggerFlags()[mover->trigger_done] = 0U;
                 }
                 if (mover->trigger_start != 0U) {
-                    gLevelTriggerFlags[mover->trigger_start] = 0U;
+                    Level_GetLevelTriggerFlags()[mover->trigger_start] = 0U;
                 }
                 if (mover->open_sfx_or_trigger != 0U) {
-                    gLevelTriggerFlags[mover->open_sfx_or_trigger] = 2U;
+                    Level_GetLevelTriggerFlags()[mover->open_sfx_or_trigger] = 2U;
                 }
                 mover_actor->sub_state = MOVER_DOOR_STATE_CLOSING_B;
                 mover->phase = 0.0f;
@@ -395,7 +395,7 @@ static void Platform_DoorSwitchUpdate(
             break;
         }
         case MOVER_DOOR_STATE_CLOSING_A: {
-            s32 should_close = (mover->trigger_start != 0U) && (gLevelTriggerFlags[mover->trigger_start] == 0U);
+            s32 should_close = (mover->trigger_start != 0U) && (Level_GetLevelTriggerFlags()[mover->trigger_start] == 0U);
 
             if (!should_close) {
                 if (mover->behavior_mode == elevator_mode) {
@@ -411,13 +411,13 @@ static void Platform_DoorSwitchUpdate(
 
             if (should_close) {
                 if (mover->trigger_done != 0U) {
-                    gLevelTriggerFlags[mover->trigger_done] = 0U;
+                    Level_GetLevelTriggerFlags()[mover->trigger_done] = 0U;
                 }
                 if (mover->trigger_start != 0U) {
-                    gLevelTriggerFlags[mover->trigger_start] = 0U;
+                    Level_GetLevelTriggerFlags()[mover->trigger_start] = 0U;
                 }
                 if (mover->open_sfx_or_trigger != 0U) {
-                    gLevelTriggerFlags[mover->open_sfx_or_trigger] = 2U;
+                    Level_GetLevelTriggerFlags()[mover->open_sfx_or_trigger] = 2U;
                 }
                 mover_actor->sub_state = MOVER_DOOR_STATE_CLOSING_B;
                 mover->phase = 0.0f;
@@ -425,7 +425,7 @@ static void Platform_DoorSwitchUpdate(
             break;
         }
         case MOVER_DOOR_STATE_CLOSING_B:
-            if ((mover->wait_ticks_or_trigger == 0U) || (gLevelTriggerFlags[mover->wait_ticks_or_trigger] == 0U)) {
+            if ((mover->wait_ticks_or_trigger == 0U) || (Level_GetLevelTriggerFlags()[mover->wait_ticks_or_trigger] == 0U)) {
                 mover_actor->sub_state = MOVER_DOOR_STATE_HOLD_CLOSED_DELAY;
                 if (mover->close_sfx_id != 0U) {
                     void * sfx_pos = &mover_actor->pos;
@@ -450,7 +450,7 @@ static void Platform_DoorSwitchUpdate(
         case MOVER_DOOR_STATE_UNLOCKED_HOLD:
             mover_actor->sub_state = MOVER_DOOR_STATE_IDLE_CLOSED;
             if (mover->trigger_activated != 0U) {
-                gLevelTriggerFlags[mover->trigger_activated] = 1U;
+                Level_GetLevelTriggerFlags()[mover->trigger_activated] = 1U;
             }
             if (mover->close_sfx_id != 0U) {
                 Sfx_StopVoiceAndUnregister(mover->loop_sfx_handle);
@@ -464,11 +464,11 @@ static void Platform_DoorSwitchUpdate(
 static void Platform_TimedTriggerUpdate(WorldActor * mover_actor, PlatformState * mover) {
     switch ((MoverTriggerState)mover_actor->sub_state) {
         case MOVER_TRIG_STATE_WAIT_START:
-            if ((mover->lock_trigger_id != 0U) && (gLevelTriggerFlags[mover->lock_trigger_id] != 0U)) {
+            if ((mover->lock_trigger_id != 0U) && (Level_GetLevelTriggerFlags()[mover->lock_trigger_id] != 0U)) {
                 break;
             }
             if (mover->trigger_start != 0U) {
-                if (gLevelTriggerFlags[mover->trigger_start] == mover->trigger_activated) {
+                if (Level_GetLevelTriggerFlags()[mover->trigger_start] == mover->trigger_activated) {
                     mover->active_duration = (s16)mover->move_duration;
                     if (mover->open_sfx_or_trigger != 0U) {
                         void * sfx_pos = &mover_actor->pos;
@@ -523,16 +523,16 @@ static void Platform_TimedTriggerUpdate(WorldActor * mover_actor, PlatformState 
             break;
         case MOVER_TRIG_STATE_RETURNING:
             if (mover->trigger_done != 0U) {
-                gLevelTriggerFlags[mover->trigger_done] = 1U;
+                Level_GetLevelTriggerFlags()[mover->trigger_done] = 1U;
             }
             mover_actor->sub_state = MOVER_TRIG_STATE_DONE;
             break;
         case MOVER_TRIG_STATE_DONE:
-            if ((mover->lock_trigger_id != 0U) && (gLevelTriggerFlags[mover->lock_trigger_id] != 0U)) {
+            if ((mover->lock_trigger_id != 0U) && (Level_GetLevelTriggerFlags()[mover->lock_trigger_id] != 0U)) {
                 break;
             }
             if (mover->trigger_start != 0U) {
-                if (gLevelTriggerFlags[mover->trigger_start] != mover->trigger_activated) {
+                if (Level_GetLevelTriggerFlags()[mover->trigger_start] != mover->trigger_activated) {
                     mover->active_duration = (s16)mover->move_duration;
                     if (mover->close_sfx_id != 0U) {
                         void * sfx_pos = &mover_actor->pos;
@@ -589,7 +589,7 @@ static void Platform_TimedTriggerUpdate(WorldActor * mover_actor, PlatformState 
             break;
         case MOVER_TRIG_STATE_RESET_OR_HOLD:
             if (mover->trigger_done != 0U) {
-                gLevelTriggerFlags[mover->trigger_done] = 0U;
+                Level_GetLevelTriggerFlags()[mover->trigger_done] = 0U;
             }
             mover_actor->sub_state = MOVER_TRIG_STATE_WAIT_START;
             break;
@@ -602,7 +602,7 @@ void Platform_Update(void * actor) {
     WorldActor * mover_actor = actor;
     PlatformState * mover = mover_actor->extra_state;
 
-    if (gBootActorFadeLut[0] == 1U) {
+    if (gAnim_InitActorRig_Buffer[0] == 1U) {
         if ((mover->fade_flags_4F & 0x40U) != 0U) {
             mover_actor->byte_7E = 0xBU;
         }
@@ -727,18 +727,18 @@ void Platform_Update(void * actor) {
             mover_actor->homing_locked = (s16)tick;
             sum_a = (f32)tick + mover_actor->pos.x + mover_actor->pos.z;
             phase_a = (u32)sum_a;
-            mover_actor->pos.y += (f32)gPlatformSineLut[((phase_a / 3U) & 0x7FU)] * 7.8125e-06f;
+            mover_actor->pos.y += (f32)Level_GetPlatformSineLut()[((phase_a / 3U) & 0x7FU)] * 7.8125e-06f;
 
             sum_b = (f32)(u16)mover_actor->homing_locked + mover_actor->pos.x + mover_actor->pos.z;
             phase_b = (u32)sum_b;
-            mover_actor->rot.z += (f32)gPlatformSineLut[((phase_b >> 2) & 0x7FU)] * 0.0015625f;
+            mover_actor->rot.z += (f32)Level_GetPlatformSineLut()[((phase_b >> 2) & 0x7FU)] * 0.0015625f;
 
             sum_c = (f32)(u16)mover_actor->homing_locked + mover_actor->pos.x + mover_actor->pos.z;
             phase_c = (u32)sum_c;
-            mover_actor->rot.x += (f32)gPlatformSineLut[((phase_c >> 1) & 0x7FU)] * 0.0015625f;
+            mover_actor->rot.x += (f32)Level_GetPlatformSineLut()[((phase_c >> 1) & 0x7FU)] * 0.0015625f;
 
             if ((mover_actor->sub_state == 0) && (mover->waypoints != NULL)) {
-                if ((mover->trigger_start == 0U) || (gLevelTriggerFlags[mover->trigger_start] != 0U)) {
+                if ((mover->trigger_start == 0U) || (Level_GetLevelTriggerFlags()[mover->trigger_start] != 0U)) {
                     mover_actor->flags_58 |= 0x1U;
                     if (Platform_AdvanceLinearWaypoint(mover_actor, 1U) != 0) {
                         mover->phase = 0.0f;
@@ -760,7 +760,7 @@ void Platform_Update(void * actor) {
                     0);
                 if (Platform_AdvanceLinearWaypoint(mover_actor, 1U) != 0) {
                     if (mover->trigger_start != 0U) {
-                        gLevelTriggerFlags[mover->trigger_start] = 1U;
+                        Level_GetLevelTriggerFlags()[mover->trigger_start] = 1U;
                     }
                     mover_actor->sub_state = 1;
                 }
@@ -772,16 +772,16 @@ void Platform_Update(void * actor) {
                 ListNode_Unlink(mover_actor);
                 mover_actor->sub_state = 1;
             } else {
-                if ((mover_actor->sub_state == 1) && (mover->trigger_start != 0U) && (gLevelTriggerFlags[mover->trigger_start] != 0U)) {
+                if ((mover_actor->sub_state == 1) && (mover->trigger_start != 0U) && (Level_GetLevelTriggerFlags()[mover->trigger_start] != 0U)) {
                     mover_actor->sub_state = 2;
-                    WorldRoom_AssignActorToRoom(gDefaultWorldRoom->actors_head, mover_actor, 0U);
+                    WorldRoom_AssignActorToRoom(Level_GetDefaultWorldRoom()->actors_head, mover_actor, 0U);
                 }
                 if (mover_actor->sub_state == 2) {
-                    gActiveMoverActor = mover_actor;
+                    Level_SetActiveMoverActor(mover_actor);
                     if (Platform_AdvanceLinearWaypoint(mover_actor, 1U) != 0) {
-                        gActiveMoverActor = NULL;
+                        Level_SetActiveMoverActor(NULL);
                         if (mover->trigger_activated != 0U) {
-                            gLevelTriggerFlags[mover->trigger_activated] = 1U;
+                            Level_GetLevelTriggerFlags()[mover->trigger_activated] = 1U;
                         }
                         mover_actor->sub_state = 3;
                     }
@@ -793,7 +793,7 @@ void Platform_Update(void * actor) {
             if ((mover_actor->state_flags & 0x100800U) == 0x800U) {
                 u8 * msg_text = Text_GetStringPtr(mover->text_id, NULL);
                 void * sfx_pos = &mover_actor->pos;
-                Hud_QueueTextMessage(0, gCameraSlots[0], msg_text, -1, -1, 1, 0, 0, 5, 0, 0x3C);
+                Hud_QueueTextMessage(0, Level_GetCameraSlots()[0], msg_text, -1, -1, 1, 0, 0, 5, 0, 0x3C);
                 Sfx_PlayAtPosById(9, sfx_pos);
             }
             break;

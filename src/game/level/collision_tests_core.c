@@ -534,9 +534,9 @@ s32 Collision_RaycastWorldAndActors(
     f32 best_dist = radius;
     f32 t;
 
-    gCollisionHitActor = NULL;
-    gCollisionHitProp = NULL;
-    gCollisionFloorProp = NULL;
+    Level_SetCollisionHitActor(NULL);
+    Level_SetCollisionHitProp(NULL);
+    Level_SetCollisionFloorProp(NULL);
 
     if (cur_room == NULL) {
         return FALSE;
@@ -567,8 +567,8 @@ s32 Collision_RaycastWorldAndActors(
                     ((actor->flags_5C & 0x200U) != 0U) &&
                     Collision_TestActorSphere(actor, start_pos, radius)) {
                     if (Collision_TestActorVerticalTris(actor, start_pos, &ray_end, -1.0f, &best_dist, &local_hit_offset)) {
-                        gCollisionHitActor = actor;
-                        gCollisionHitProp = NULL;
+                        Level_SetCollisionHitActor(actor);
+                        Level_SetCollisionHitProp(NULL);
                     }
                 }
                 actor = actor->next_in_room;
@@ -591,8 +591,8 @@ s32 Collision_RaycastWorldAndActors(
                     f32 plane_dist = start_pos[1] - prop->prop_def->bounds.min_y;
                     if ((0.0f <= plane_dist) && (plane_dist < best_dist)) {
                         best_dist = plane_dist;
-                        gCollisionHitActor = NULL;
-                        gCollisionHitProp = prop;
+                        Level_SetCollisionHitActor(NULL);
+                        Level_SetCollisionHitProp(prop);
                     }
                 } else if (Collision_TestBoundingSpheres(&prop->pos, start_pos, radius)) {
                     RoomStaticPropDef * def = prop->prop_def;
@@ -669,7 +669,7 @@ s32 Collision_RaycastWorldAndActors(
                                             out_water_pos->x = start_pos[0];
                                             out_water_pos->y = start_pos[1] - t;
                                             out_water_pos->z = start_pos[2];
-                                            gCollisionFloorProp = prop;
+                                            Level_SetCollisionFloorProp(prop);
                                         }
                                     } else {
                                         best_dist = t;
@@ -694,8 +694,8 @@ s32 Collision_RaycastWorldAndActors(
                             }
 
                             if (best_tri != -1) {
-                                gCollisionHitActor = NULL;
-                                gCollisionHitProp = prop;
+                                Level_SetCollisionHitActor(NULL);
+                                Level_SetCollisionHitProp(prop);
                                 if (out_plane != NULL) {
                                     Collision_GetPropTriVertices(def, best_tri, &v0, &v1, &v2);
                                     Vec3_ComputeTriangleNormal(out_plane, v0, v1, v2);
@@ -709,16 +709,16 @@ s32 Collision_RaycastWorldAndActors(
         }
 
         if ((cur_room->mesh_hdr->neighbor_rooms != NULL) &&
-            (gCollisionHitActor == NULL) &&
-            (gCollisionHitProp == NULL)) {
+            (Level_GetCollisionHitActor() == NULL) &&
+            (Level_GetCollisionHitProp() == NULL)) {
             PortalStepHit * step_hit = Collision_StepRoomAndMesh(cur_room, &step_start, &ray_end, &step_hit_pos);
             if (step_hit != NULL) {
                 if ((step_hit->surface_flags & 0x1000U) != 0U) {
                     f32 step_dy = start_pos[1] - step_hit_pos.y;
                     if ((0.0f <= step_dy) && (step_dy < best_dist)) {
                         best_dist = step_dy;
-                        gCollisionHitActor = NULL;
-                        gCollisionHitProp = NULL;
+                        Level_SetCollisionHitActor(NULL);
+                        Level_SetCollisionHitProp(NULL);
                         if (Math_Fabsf(step_hit->surface_y_or_t) < 0.5f) {
                             Decal_SpawnImpactEffect(step_hit, start_pos, (s32)(u64)cur_room);
                         }
@@ -736,14 +736,14 @@ s32 Collision_RaycastWorldAndActors(
         return FALSE;
     }
 
-    if (gCollisionHitActor != NULL) {
-        Collision_ComputeActorCarryDelta(gCollisionHitActor, &local_hit_offset, out_carry_delta, out_rot_delta);
+    if (Level_GetCollisionHitActor() != NULL) {
+        Collision_ComputeActorCarryDelta(Level_GetCollisionHitActor(), &local_hit_offset, out_carry_delta, out_rot_delta);
     } else {
         if (out_carry_delta != NULL) {
             out_carry_delta->x = 0.0f;
             out_carry_delta->y = 0.0f;
             out_carry_delta->z = 0.0f;
-            Collision_ApplyPropConveyorDelta(gCollisionHitProp, out_carry_delta);
+            Collision_ApplyPropConveyorDelta(Level_GetCollisionHitProp(), out_carry_delta);
         }
         if (out_rot_delta != NULL) {
             out_rot_delta->x = 0.0f;
@@ -844,7 +844,7 @@ s32 Collision_TestPropStaticSegment(
                     out_water_pos->x = start_pos[0];
                     out_water_pos->y = start_pos[1] - t;
                     out_water_pos->z = start_pos[2];
-                    gCollisionFloorProp = prop;
+                    Level_SetCollisionFloorProp(prop);
                 }
             } else {
                 *best_dist = t;
@@ -857,8 +857,8 @@ s32 Collision_TestPropStaticSegment(
         return FALSE;
     }
 
-    gCollisionHitActor = NULL;
-    gCollisionHitProp = prop;
+    Level_SetCollisionHitActor(NULL);
+    Level_SetCollisionHitProp(prop);
     if (out_plane != NULL) {
         Collision_GetPropTriVertices(def, best_tri, &v0, &v1, &v2);
         Vec3_ComputeTriangleNormal(out_plane, v0, v1, v2);
@@ -887,8 +887,8 @@ s32 Collision_RaycastActors(
     Vec3f ray_end;
     f32 best_dist = radius;
 
-    gCollisionHitActor = NULL;
-    gCollisionHitProp = NULL;
+    Level_SetCollisionHitActor(NULL);
+    Level_SetCollisionHitProp(NULL);
 
     if (room == NULL) {
         return FALSE;
@@ -928,8 +928,8 @@ s32 Collision_RaycastActors(
 
                 if (!skip_actor && Collision_TestActorSphere(actor, start_pos, radius)) {
                     if (Collision_TestActorVerticalTris(actor, start_pos, &ray_end, -1.0f, &best_dist, &local_hit_offset)) {
-                        gCollisionHitActor = actor;
-                        gCollisionHitProp = NULL;
+                        Level_SetCollisionHitActor(actor);
+                        Level_SetCollisionHitProp(NULL);
                     }
                 }
             }
@@ -960,12 +960,12 @@ s32 Collision_RaycastActors(
         return FALSE;
     }
 
-    if (gCollisionHitActor != NULL) {
-        gCollisionHitActor->state_flags |= (u32)ignore_actor;
+    if (Level_GetCollisionHitActor() != NULL) {
+        Level_GetCollisionHitActor()->state_flags |= (u32)ignore_actor;
         out_floor_pos->x = start_pos[0];
         out_floor_pos->y = start_pos[1] - best_dist;
         out_floor_pos->z = start_pos[2];
-        Collision_ComputeActorCarryDelta(gCollisionHitActor, &local_hit_offset, out_carry_delta, out_rot_delta);
+        Collision_ComputeActorCarryDelta(Level_GetCollisionHitActor(), &local_hit_offset, out_carry_delta, out_rot_delta);
     } else {
         out_floor_pos->x = start_pos[0];
         out_floor_pos->y = start_pos[1] - best_dist;

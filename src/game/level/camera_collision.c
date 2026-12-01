@@ -108,7 +108,7 @@ void Camera_SetViewportRect(void * camera, f32 x, f32 y, f32 width, f32 height, 
     f32 half_w;
     f32 half_h;
 
-    if (gViewportDoubleHeightFlag != 0) {
+    if (gHud_DrawSplitscreenBorders_Flag != 0) {
         scaled_y += scaled_y;
         scaled_height += scaled_height;
     }
@@ -122,7 +122,7 @@ void Camera_SetViewportRect(void * camera, f32 x, f32 y, f32 width, f32 height, 
     cam->view_param_74 = fov_y;
     cam->viewport_x = x;
     cam->viewport_y = scaled_y;
-    cam->room = gDefaultWorldRoom;
+    cam->room = Level_GetDefaultWorldRoom();
     cam->clip_right = half_w;
     cam->clip_bottom = half_h;
     cam->clip_left = -half_w;
@@ -148,16 +148,16 @@ void Camera_SetFieldOfView(void * camera, f32 fov_y) {
         return;
     }
 
-    if ((gIsGamePausedFlag == 0) || (gViewportMode == 1)) {
-        cam->aspect_ratio = (gWidescreenEnabledFlag == 0) ? (4.0f / 3.0f) : (16.0f / 9.0f);
-    } else if (gViewportMode == 2) {
-        if (gSplitscreenActiveFlag == 1) {
-            cam->aspect_ratio = (gWidescreenEnabledFlag == 0) ? (2.0f / 3.0f) : (8.0f / 9.0f);
+    if ((gStageMenu_BootConfig == 0) || (gHud_QueueTextMessage_State_2 == 1)) {
+        cam->aspect_ratio = (gWidescreenEnabledFlag[0] == 0) ? (4.0f / 3.0f) : (16.0f / 9.0f);
+    } else if (gHud_QueueTextMessage_State_2 == 2) {
+        if (gHud_QueueTextMessage_Buffer[0] == 1) {
+            cam->aspect_ratio = (gWidescreenEnabledFlag[0] == 0) ? (2.0f / 3.0f) : (8.0f / 9.0f);
         } else {
-            cam->aspect_ratio = (gWidescreenEnabledFlag == 0) ? (8.0f / 3.0f) : (32.0f / 9.0f);
+            cam->aspect_ratio = (gWidescreenEnabledFlag[0] == 0) ? (8.0f / 3.0f) : (32.0f / 9.0f);
         }
-    } else if (gViewportMode >= 3) {
-        cam->aspect_ratio = (gWidescreenEnabledFlag == 0) ? (4.0f / 3.0f) : (16.0f / 9.0f);
+    } else if (gHud_QueueTextMessage_State_2 >= 3) {
+        cam->aspect_ratio = (gWidescreenEnabledFlag[0] == 0) ? (4.0f / 3.0f) : (16.0f / 9.0f);
     }
 
     tan_half_fov = Math_Tanf(fov_y * 0.008726646f);
@@ -175,7 +175,7 @@ void Camera_SetAllFieldOfView(f32 fov_y) {
     s32 i;
 
     for (i = 0; i < 6; i++) {
-        Camera_SetFieldOfView(gCameraSlots[i], fov_y);
+        Camera_SetFieldOfView(Level_GetCameraSlots()[i], fov_y);
     }
 }
 
@@ -184,6 +184,6 @@ void Camera_CreatePlayerSlot(s16 slot_index, void * world_root) {
     s32 root_val = (s32)(u64)world_root;
 
     cam = Camera_AttachWorldRoot(cam, root_val);
-    gCameraSlots[slot_index] = cam;
+    Level_GetCameraSlots()[slot_index] = cam;
     cam->player_slot = slot_index;
 }

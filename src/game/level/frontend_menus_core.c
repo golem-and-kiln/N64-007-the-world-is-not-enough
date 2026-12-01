@@ -746,7 +746,7 @@ void Menu_OpenOptionsAudio(void) {
 
     if ((w_hires != NULL) && (w_screen != NULL) && (w_wide != NULL) && (w_sight != NULL)) {
         w_screen->param = (s32)StageMenu_PackWidgetStyleParam((s32)gVideo_ApplyBrightnessGamma_Buffer[0] * StageMenu_WidgetGetDataAsS32(w_screen) + 2, 8);
-        text_id = (gMenu_OpenOptionsAudio_Buffer_1[0] != 0U) ? 0x1BU : 0x1AU;
+        text_id = (gWidescreenEnabledFlag[0] != 0U) ? 0x1BU : 0x1AU;
         StageMenu_FormatEntryText(w_wide, StageMenu_StrArg(kStr_s_2864), (s32)(uintptr_t)(Text_GetStringPtr((s32)text_id, NULL)), 0);
 
         if (gVideo_ClearFramebuffers_Flag != 0) {

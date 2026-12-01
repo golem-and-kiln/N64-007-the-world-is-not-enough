@@ -444,16 +444,16 @@ s32 Mission_DispatchGuardLevelEvent(void *guard, s32 event_id) {
     case TWINE_UTIL_STAGE_COURIER:
         switch ((TwineGuardEventId)(event_id & 0xFF)) {
         case TWINE_GUARD_EVT_1:
-            res = Overlay_Courier_GuardEvt1(guard, event_id);
+            res = Ovl03_Mission_UpdateEscortVip(guard);
             break;
         case TWINE_GUARD_EVT_2:
-            res = Overlay_Courier_GuardEvt2(guard, event_id);
+            res = Ovl03_Mission_UpdateConsoleA(guard);
             break;
         case TWINE_GUARD_EVT_3:
-            res = Overlay_Courier_GuardEvt3(guard, event_id);
+            res = Ovl03_Mission_UpdateConsoleB(guard);
             break;
         case TWINE_GUARD_EVT_4:
-            res = Overlay_Courier_GuardEvt4(guard, event_id);
+            res = Ovl03_Mission_UpdateSecurityTrigger(guard);
             break;
         default:
             return 0;
@@ -462,37 +462,37 @@ s32 Mission_DispatchGuardLevelEvent(void *guard, s32 event_id) {
     case TWINE_UTIL_STAGE_KING_RANSOM:
         switch ((TwineGuardEventId)(event_id & 0xFF)) {
         case TWINE_GUARD_EVT_1:
-            res = Overlay_KingRansom_GuardEvt1(guard, event_id);
+            res = Ovl05_Mission_UpdateGuardA(guard);
             break;
         case TWINE_GUARD_EVT_2:
-            res = Overlay_KingRansom_GuardEvt2(guard, event_id);
+            res = Ovl05_Mission_UpdatePatrolGuard(guard);
             break;
         case TWINE_GUARD_EVT_3:
-            res = Overlay_KingRansom_GuardEvt3(guard, event_id);
+            res = Ovl05_Mission_UpdateGuardB(guard);
             break;
         case TWINE_GUARD_EVT_4:
-            res = Overlay_KingRansom_GuardEvt4(guard, event_id);
+            res = Ovl05_Mission_UpdateGuardAlertA(guard);
             break;
         case TWINE_GUARD_EVT_5:
-            res = Overlay_KingRansom_GuardEvt5(guard, event_id);
+            res = Ovl05_Mission_UpdateGuardAlertB(guard);
             break;
         case TWINE_GUARD_EVT_6:
-            res = Overlay_KingRansom_GuardEvt6(guard, event_id);
+            res = Ovl05_Mission_UpdateDialogGuardA(guard);
             break;
         case TWINE_GUARD_EVT_7:
-            res = Overlay_KingRansom_GuardEvt7(guard, event_id);
+            res = Ovl05_Mission_UpdateDialogGuardB(guard);
             break;
         case TWINE_GUARD_EVT_8:
-            res = Overlay_KingRansom_GuardEvt8(guard, event_id);
+            res = Ovl05_Mission_UpdateCourierNpc(guard);
             break;
         case TWINE_GUARD_EVT_9:
-            res = Overlay_KingRansom_GuardEvt9(guard, event_id);
+            res = Ovl05_Mission_CheckStealthFailure();
             break;
         case TWINE_GUARD_EVT_10:
-            res = Overlay_KingRansom_GuardEvt10(guard, event_id);
+            res = Ovl05_Mission_UpdateTargetNpc(guard);
             break;
         case TWINE_GUARD_EVT_11:
-            res = Overlay_KingRansom_GuardEvt11(guard, event_id);
+            res = Ovl05_Mission_UpdateSecureTerminal(guard);
             break;
         default:
             return 0;
@@ -501,52 +501,52 @@ s32 Mission_DispatchGuardLevelEvent(void *guard, s32 event_id) {
     case TWINE_UTIL_STAGE_THAMES_CHASE:
         switch ((TwineGuardEventId)(event_id & 0xFF)) {
         case TWINE_GUARD_EVT_1:
-            res = Overlay_ThamesChase_GuardEvt1(guard, event_id);
+            res = Ovl02_Mission_UpdateHostageA(guard);
             break;
         case TWINE_GUARD_EVT_2:
-            res = Overlay_ThamesChase_GuardEvt2(guard, event_id);
+            res = Ovl02_Mission_UpdateGuardA(guard);
             break;
         case TWINE_GUARD_EVT_3:
-            res = Overlay_ThamesChase_GuardEvt3(guard, event_id);
+            res = Ovl02_Mission_UpdateEscortTarget(guard);
             break;
         case TWINE_GUARD_EVT_4:
-            res = Overlay_ThamesChase_GuardEvt4(guard, event_id);
+            res = Ovl02_Mission_UpdateSecurityChief(guard);
             break;
         case TWINE_GUARD_EVT_5:
-            res = Overlay_ThamesChase_GuardEvt5(guard, event_id);
+            res = Ovl02_Mission_UpdateGuardB(guard);
             break;
         case TWINE_GUARD_EVT_6:
-            res = Overlay_ThamesChase_GuardEvt6(guard, event_id);
+            res = Ovl02_Mission_UpdateAlarmGuard(guard);
             break;
         case TWINE_GUARD_EVT_7:
-            res = Overlay_ThamesChase_GuardEvt7(guard, event_id);
+            res = Ovl02_Mission_UpdateVaultSwitch(guard);
             break;
         case TWINE_GUARD_EVT_8:
-            res = Overlay_ThamesChase_GuardEvt8(guard, event_id);
+            res = Ovl02_Mission_CheckBriefcaseTrigger(guard);
             break;
         case TWINE_GUARD_EVT_9:
-            res = Overlay_ThamesChase_GuardEvt9(guard, event_id);
+            res = Ovl02_Mission_CheckSafeDoor(guard);
             break;
         case TWINE_GUARD_EVT_10:
-            res = Overlay_ThamesChase_GuardEvt10(guard, event_id);
+            res = Ovl02_Mission_TriggerBombDetonation(guard);
             break;
         case TWINE_GUARD_EVT_11:
-            res = Overlay_ThamesChase_GuardEvt11(guard, event_id);
+            res = Ovl02_Mission_UpdateKeycardDoor(guard);
             break;
         case TWINE_GUARD_EVT_12:
-            res = Overlay_ThamesChase_GuardEvt12(guard, event_id);
+            res = Ovl02_Mission_UpdateTerminalSwitch(guard);
             break;
         case TWINE_GUARD_EVT_13:
-            res = Overlay_ThamesChase_GuardEvt13(guard, event_id);
+            res = Ovl02_Mission_HandleScientistDialogA(guard);
             break;
         case TWINE_GUARD_EVT_14:
-            res = Overlay_ThamesChase_GuardEvt14(guard, event_id);
+            res = Ovl02_Mission_UpdateHostageB(guard);
             break;
         case TWINE_GUARD_EVT_15:
-            res = Overlay_ThamesChase_GuardEvt15(guard, event_id);
+            res = Ovl02_Mission_HandleScientistDialogB(guard);
             break;
         case TWINE_GUARD_EVT_16:
-            res = Overlay_ThamesChase_GuardEvt16(guard, event_id);
+            res = Ovl02_Mission_UpdateEscapeDoor(guard);
             break;
         default:
             return 0;
@@ -555,10 +555,10 @@ s32 Mission_DispatchGuardLevelEvent(void *guard, s32 event_id) {
     case TWINE_UTIL_STAGE_UNDERGROUND_LAIR:
         switch ((TwineGuardEventId)(event_id & 0xFF)) {
         case TWINE_GUARD_EVT_1:
-            res = Overlay_UndergroundLair_GuardEvt1(guard, event_id);
+            res = Ovl13_Mission_UpdateDoorTrigger(guard);
             break;
         case TWINE_GUARD_EVT_3:
-            res = Overlay_UndergroundLair_GuardEvt3(guard, event_id);
+            res = Ovl13_Mission_TriggerPipeBurst(guard);
             break;
         default:
             return 0;
@@ -567,22 +567,22 @@ s32 Mission_DispatchGuardLevelEvent(void *guard, s32 event_id) {
     case TWINE_UTIL_STAGE_COLD_RECEPTION:
         switch ((TwineGuardEventId)(event_id & 0xFF)) {
         case TWINE_GUARD_EVT_1:
-            res = Overlay_ColdReception_GuardEvt1(guard, event_id);
+            res = Ovl06_Mission_ResetPanelState(guard);
             break;
         case TWINE_GUARD_EVT_2:
-            res = Overlay_ColdReception_GuardEvt2(guard, event_id);
+            res = Ovl06_Mission_TickStageObjectives(guard);
             break;
         case TWINE_GUARD_EVT_3:
-            res = Overlay_ColdReception_GuardEvt3(guard, event_id);
+            res = Ovl06_Mission_UpdateSwitchTrigger(guard);
             break;
         case TWINE_GUARD_EVT_5:
-            res = Overlay_ColdReception_GuardEvt5(guard, event_id);
+            res = Ovl06_Mission_UpdateGuardA(guard);
             break;
         case TWINE_GUARD_EVT_6:
-            res = Overlay_ColdReception_GuardEvt6(guard, event_id);
+            res = Ovl06_Mission_UpdateLockMechanism(guard);
             break;
         case TWINE_GUARD_EVT_7:
-            res = Overlay_ColdReception_GuardEvt7(guard, event_id);
+            res = Ovl06_Mission_UpdateRadioRelay(guard);
             break;
         default:
             return 0;
@@ -591,40 +591,40 @@ s32 Mission_DispatchGuardLevelEvent(void *guard, s32 event_id) {
     case TWINE_UTIL_STAGE_NIGHT_WATCH:
         switch ((TwineGuardEventId)(event_id & 0xFF)) {
         case TWINE_GUARD_EVT_2:
-            res = Overlay_NightWatch_GuardEvt2(guard, event_id);
+            res = Ovl04_Mission_UpdateAllyAi(guard);
             break;
         case TWINE_GUARD_EVT_4:
-            res = Overlay_NightWatch_GuardEvt4(guard, event_id);
+            res = Ovl04_Mission_UpdateSecondaryVip(guard);
             break;
         case TWINE_GUARD_EVT_5:
-            res = Overlay_NightWatch_GuardEvt5(guard, event_id);
+            res = Ovl04_Mission_UpdateDoorTrigger(guard);
             break;
         case TWINE_GUARD_EVT_6:
-            res = Overlay_NightWatch_GuardEvt6(guard, event_id);
+            res = Ovl04_Mission_UpdateGuardA(guard);
             break;
         case TWINE_GUARD_EVT_7:
-            res = Overlay_NightWatch_GuardEvt7(guard, event_id);
+            res = Ovl04_Mission_UpdateSwitchA(guard);
             break;
         case TWINE_GUARD_EVT_8:
-            res = Overlay_NightWatch_GuardEvt8(guard, event_id);
+            res = Ovl04_Mission_UpdateSwitchB(guard);
             break;
         case TWINE_GUARD_EVT_9:
-            res = Overlay_NightWatch_GuardEvt9(guard, event_id);
+            res = Ovl04_Mission_UpdateTerminalA(guard);
             break;
         case TWINE_GUARD_EVT_10:
-            res = Overlay_NightWatch_GuardEvt10(guard, event_id);
+            res = Ovl04_Mission_UpdateTrainDoor(guard);
             break;
         case TWINE_GUARD_EVT_11:
-            res = Overlay_NightWatch_GuardEvt11(guard, event_id);
+            res = Ovl04_Mission_UpdateValveControl(guard);
             break;
         case TWINE_GUARD_EVT_12:
-            res = Overlay_NightWatch_GuardEvt12(guard, event_id);
+            res = Ovl04_Mission_UpdateCheckpointTrigger(guard);
             break;
         case TWINE_GUARD_EVT_13:
-            res = Overlay_NightWatch_GuardEvt13(guard, event_id);
+            res = Ovl04_Mission_ClearLockoutState(guard);
             break;
         case TWINE_GUARD_EVT_14:
-            res = Overlay_NightWatch_GuardEvt14(guard, event_id);
+            res = Ovl04_Mission_UpdateGuardB(guard);
             break;
         default:
             return 0;
@@ -633,25 +633,25 @@ s32 Mission_DispatchGuardLevelEvent(void *guard, s32 event_id) {
     case TWINE_UTIL_STAGE_CITY_OF_WALKWAYS_1:
         switch ((TwineGuardEventId)(event_id & 0xFF)) {
         case TWINE_GUARD_EVT_2:
-            res = Overlay_Walkways1_GuardEvt2(guard, event_id);
+            res = Ovl09_Mission_CheckTimedObjective(guard);
             break;
         case TWINE_GUARD_EVT_3:
-            res = Overlay_Walkways1_GuardEvt3(guard, event_id);
+            res = Ovl09_Mission_CheckDifficultyTrigger(guard);
             break;
         case TWINE_GUARD_EVT_4:
-            res = Overlay_Walkways1_GuardEvt4(guard, event_id);
+            res = Ovl09_Mission_UpdateBriefingActor(guard);
             break;
         case TWINE_GUARD_EVT_5:
-            res = Overlay_Walkways1_GuardEvt5(guard, event_id);
+            res = Ovl09_Mission_CheckObjectiveFlag(guard);
             break;
         case TWINE_GUARD_EVT_6:
-            res = Overlay_Walkways1_GuardEvt6(guard, event_id);
+            res = Ovl09_Mission_UpdateElevatorSwitch(guard);
             break;
         case TWINE_GUARD_EVT_7:
-            res = Overlay_Walkways1_GuardEvt7(guard, event_id);
+            res = Ovl09_Mission_UpdateHatchControl(guard);
             break;
         case TWINE_GUARD_EVT_8:
-            res = Overlay_Walkways1_GuardEvt8(guard, event_id);
+            res = Ovl09_Mission_UpdateExitTrigger(guard);
             break;
         default:
             return 0;
@@ -660,13 +660,13 @@ s32 Mission_DispatchGuardLevelEvent(void *guard, s32 event_id) {
     case TWINE_UTIL_STAGE_CITY_OF_WALKWAYS_2:
         switch ((TwineGuardEventId)(event_id & 0xFF)) {
         case TWINE_GUARD_EVT_1:
-            res = Overlay_Walkways2_GuardEvt1(guard, event_id);
+            res = Ovl07_Mission_UpdateVipHostage(guard);
             break;
         case TWINE_GUARD_EVT_2:
-            res = Overlay_Walkways2_GuardEvt2(guard, event_id);
+            res = Ovl07_Mission_UpdateObjectiveSwitch(guard);
             break;
         case TWINE_GUARD_EVT_3:
-            res = Overlay_Walkways2_GuardEvt3(guard, event_id);
+            res = Ovl07_Mission_UpdateSecurityConsole(guard);
             break;
         default:
             return 0;
@@ -675,10 +675,10 @@ s32 Mission_DispatchGuardLevelEvent(void *guard, s32 event_id) {
     case TWINE_UTIL_STAGE_TURNCOAT:
         switch ((TwineGuardEventId)(event_id & 0xFF)) {
         case TWINE_GUARD_EVT_1:
-            res = Overlay_Turncoat_GuardEvt1(guard, event_id);
+            res = Ovl08_Mission_UpdateSecuritySwitch(guard);
             break;
         case TWINE_GUARD_EVT_12:
-            res = Overlay_Turncoat_GuardEvt12(guard, event_id);
+            res = Ovl08_Mission_UpdateTerminalTrigger(guard);
             break;
         default:
             return 0;
@@ -687,16 +687,16 @@ s32 Mission_DispatchGuardLevelEvent(void *guard, s32 event_id) {
     case TWINE_UTIL_STAGE_FALLING_OUT:
         switch ((TwineGuardEventId)(event_id & 0xFF)) {
         case TWINE_GUARD_EVT_1:
-            res = Overlay_FallingOut_GuardEvt1(guard, event_id);
+            res = Ovl14_Mission_UpdateSwitchA(guard);
             break;
         case TWINE_GUARD_EVT_3:
-            res = Overlay_FallingOut_GuardEvt3(guard, event_id);
+            res = Ovl14_Mission_UpdateGuardTrigger(guard);
             break;
         case TWINE_GUARD_EVT_4:
-            res = Overlay_FallingOut_GuardEvt4(guard, event_id);
+            res = Ovl14_Mission_UpdateHatchSwitch(guard);
             break;
         case TWINE_GUARD_EVT_5:
-            res = Overlay_FallingOut_GuardEvt5(guard, event_id);
+            res = Ovl14_Mission_UpdateBulkheadDoor(guard);
             break;
         default:
             return 0;
@@ -705,19 +705,19 @@ s32 Mission_DispatchGuardLevelEvent(void *guard, s32 event_id) {
     case TWINE_UTIL_STAGE_MIDNIGHT_DEPARTURE:
         switch ((TwineGuardEventId)(event_id & 0xFF)) {
         case TWINE_GUARD_EVT_1:
-            res = Overlay_MidnightDeparture_GuardEvt1(guard, event_id);
+            res = Ovl15_Mission_UpdateControlSwitchA(guard);
             break;
         case TWINE_GUARD_EVT_2:
-            res = Overlay_MidnightDeparture_GuardEvt2(guard, event_id);
+            res = Ovl15_Mission_UpdateControlSwitchB(guard);
             break;
         case TWINE_GUARD_EVT_3:
-            res = Overlay_MidnightDeparture_GuardEvt3(guard, event_id);
+            res = Ovl15_Mission_UpdateReactorRodA(guard);
             break;
         case TWINE_GUARD_EVT_4:
-            res = Overlay_MidnightDeparture_GuardEvt4(guard, event_id);
+            res = Ovl15_Mission_UpdateReactorRodB(guard);
             break;
         case TWINE_GUARD_EVT_5:
-            res = Overlay_MidnightDeparture_GuardEvt5(guard, event_id);
+            res = Ovl15_Mission_UpdateFinalSwitch(guard);
             break;
         default:
             return 0;
@@ -726,13 +726,13 @@ s32 Mission_DispatchGuardLevelEvent(void *guard, s32 event_id) {
     case TWINE_UTIL_STAGE_MELTDOWN:
         switch ((TwineGuardEventId)(event_id & 0xFF)) {
         case TWINE_GUARD_EVT_1:
-            res = Overlay_Meltdown_GuardEvt1(guard, event_id);
+            res = Ovl11_Mission_TriggerAlertDoor(guard);
             break;
         case TWINE_GUARD_EVT_2:
-            res = Overlay_Meltdown_GuardEvt2(guard, event_id);
+            res = Ovl11_Mission_NoopCallback();
             break;
         case TWINE_GUARD_EVT_3:
-            res = Overlay_Meltdown_GuardEvt3(guard, event_id);
+            res = Ovl11_Mission_UpdateReactorValve(guard);
             break;
         default:
             return 0;
@@ -741,16 +741,16 @@ s32 Mission_DispatchGuardLevelEvent(void *guard, s32 event_id) {
     case TWINE_UTIL_STAGE_A_NEW_DAY:
         switch ((TwineGuardEventId)(event_id & 0xFF)) {
         case TWINE_GUARD_EVT_2:
-            res = Overlay_NewDay_GuardEvt2(guard, event_id);
+            res = Ovl10_Mission_UpdateGuardTrigger(guard);
             break;
         case TWINE_GUARD_EVT_3:
-            res = Overlay_NewDay_GuardEvt3(guard, event_id);
+            res = Ovl10_Mission_UpdateConsoleA(guard);
             break;
         case TWINE_GUARD_EVT_4:
-            res = Overlay_NewDay_GuardEvt4(guard, event_id);
+            res = Ovl10_Mission_UpdateConsoleB(guard);
             break;
         case TWINE_GUARD_EVT_5:
-            res = Overlay_NewDay_GuardEvt5(guard, event_id);
+            res = Ovl10_Mission_UpdateEscapeDoor(guard);
             break;
         default:
             return 0;

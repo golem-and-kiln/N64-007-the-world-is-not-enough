@@ -5,8 +5,8 @@ A plain-English map of the **007 The World Is Not Enough** semantic C99 codebase
 ## Quick Stats
 
 - **Source Units:** `234` C99 files (`76,595` lines, `0` readability lint findings)
-- **Functions & Symbols:** `1,910` lifted functions / `2,058` named symbols
-- **Recovered Types:** `626` structs, `3,950` named fields, `2,508` named globals
+- **Functions & Symbols:** `1,910` lifted functions / `2,059` named symbols
+- **Recovered Types:** `626` structs, `3,950` named fields, `2,538` named globals
 
 ## Where to Find Things (`src/game/`)
 
