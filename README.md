@@ -1,9 +1,9 @@
 <div align="center">
   <h1>007: The World Is Not Enough (N64) — Semantic C99 Decompilation</h1>
   <p>
-    <img src="https://img.shields.io/badge/Progress%20Status-100%25-brightgreen" alt="Progress Status" />
-    <img src="https://img.shields.io/badge/Named%20Symbols-100%25-brightgreen" alt="Named Symbols" />
-    <img src="https://img.shields.io/badge/Structs-100%25-brightgreen" alt="Structs" />
+    <img src="docs/progress/badge-progress.svg" alt="Progress Status" />
+    <img src="docs/progress/badge-named.svg" alt="Named Symbols" />
+    <img src="docs/progress/badge-structs.svg" alt="Structs" />
   </p>
   <p>Vibe coded by <a href="https://github.com/sheeshfr"><b>SheeshFr</b></a></p>
 </div>
