@@ -51,6 +51,8 @@ Compiled PC port builds (`TwinePort.exe`) and tracked `mods/` (`dedicated_equipm
 
 ## Legal & Clean-Room Notice
 
+This is an unofficial clean-room project and is not affiliated with or endorsed by the original publisher or rights holders.
+
 This repository contains **no copyrighted game assets, retail binaries, raw disassembly, static recompilation output, or console SDK files**.
 
 To verify or build locally, supply your own legally dumped copy of **007 The World Is Not Enough** (`007_the_world_is_not_enough.z64`):
