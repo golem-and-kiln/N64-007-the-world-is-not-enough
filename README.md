@@ -1,5 +1,5 @@
 <div align="center">
-  <h1>007: The World Is Not Enough (N64) — Semantic C99 Decompilation</h1>
+  <h1>007: The World Is Not Enough (N64) — Golem Project</h1>
   <p>
     <img src="docs/progress/badge-progress.svg" alt="Progress Status" />
     <img src="docs/progress/badge-named.svg" alt="Named Symbols" />
@@ -10,7 +10,7 @@
 
 ---
 
-Clean-room semantic C99 decompilation, recovered type definitions, symbol maps, and hardware documentation for **007: The World Is Not Enough**.
+**`twine64-golem`** is the Golem repository for **007: The World Is Not Enough** (N64) — housing its clean-room semantic C99 decompilation, recovered type definitions, symbol maps, hardware docs, PC port builds, and mods for **Golem Play**.
 
 > **Start Here:** New to this codebase? Read the plain-English **[Explorer's Guide (`docs/GUIDE.md`)](docs/GUIDE.md)** to jump straight to gameplay, combat, menu, audio, or save code.
 
@@ -44,6 +44,10 @@ Clean-room semantic C99 decompilation, recovered type definitions, symbol maps, 
 - `config/` — Symbol tables (`symbol_addrs.txt`), function catalogs, and override manifests
 - `docs/` — Explorer's Guide (`GUIDE.md`), architecture notes, hardware atlases, and progress badges
 - `bridge/` — Auto-generated ABI glue connecting C99 units to a local recompiler (no manual editing needed)
+
+## PC Port & Golem Play Releases
+
+Compiled PC port builds (`TwinePort.exe`) and tracked `mods/` (`dedicated_equipment_cycling`, `disable_auto_aim`, `disable_default_auto_level`, `move_while_aiming`, `pause_objectives_hotkey`, `scoped_weapon_default_zoom`, `split_use_and_reload`) are published via this repository's GitHub Releases for **Golem Play** (paired with your own legally dumped `.z64` ROM).
 
 ## Legal & Clean-Room Notice
 
