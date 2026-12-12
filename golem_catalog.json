@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "gameId": "n64-007-the-world-is-not-enough",
+  "gameKey": "007-the-world-is-not-enough",
+  "displayTitle": "007: The World Is Not Enough",
+  "platform": "n64",
+  "platformLabel": "Nintendo 64",
+  "releaseDate": "2000-10-17",
+  "releaseYear": "2000",
+  "developer": "Eurocom",
+  "publisher": "Electronic Arts",
+  "genre": "First-person shooter",
+  "summary": "The World Is Not Enough is a 2000 first-person shooter developed by Eurocom for the Nintendo 64, following James Bond through mission-based espionage levels and four-player multiplayer.",
+  "libretroSystem": "Nintendo_-_Nintendo_64",
+  "libretroName": "007 - The World Is Not Enough (USA)",
+  "wikipediaSlug": "The_World_Is_Not_Enough_(Nintendo_64_video_game)",
+  "steamGridDbGameId": 35380
+}
