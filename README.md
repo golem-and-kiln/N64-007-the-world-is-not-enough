@@ -10,7 +10,7 @@
 
 ---
 
-**`twine64-golem`** is the Golem repository for **007: The World Is Not Enough** (N64) — housing its clean-room semantic C99 decompilation, recovered type definitions, symbol maps, hardware docs, PC port builds, and mods for **Golem Play**.
+**`twine64-golem`** is the Golem repository for **007: The World Is Not Enough** (N64) — housing its clean-room semantic C99 decompilation, recovered type definitions, symbol maps, hardware docs, PC port builds, and mods for **Golem**.
 
 > **Start Here:** New to this codebase? Read the plain-English **[Explorer's Guide (`docs/GUIDE.md`)](docs/GUIDE.md)** to jump straight to gameplay, combat, menu, audio, or save code.
 
@@ -45,9 +45,9 @@
 - `docs/` — Explorer's Guide (`GUIDE.md`), architecture notes, hardware atlases, and progress badges
 - `bridge/` — Auto-generated ABI glue connecting C99 units to a local recompiler (no manual editing needed)
 
-## PC Port & Golem Play Releases
+## PC Port & Golem Releases
 
-Compiled PC port builds (`TwinePort.exe`) and tracked `mods/` (`dedicated_equipment_cycling`, `disable_auto_aim`, `disable_default_auto_level`, `move_while_aiming`, `pause_objectives_hotkey`, `scoped_weapon_default_zoom`, `split_use_and_reload`) are published via this repository's GitHub Releases for **Golem Play** (paired with your own legally dumped `.z64` ROM).
+Compiled PC port builds (`TwinePort.exe`) and tracked `mods/` (`dedicated_equipment_cycling`, `disable_auto_aim`, `disable_default_auto_level`, `move_while_aiming`, `pause_objectives_hotkey`, `scoped_weapon_default_zoom`, `split_use_and_reload`) are published via this repository's GitHub Releases for **Golem** (paired with your own legally dumped `.z64` ROM).
 
 ## Legal & Clean-Room Notice
 
