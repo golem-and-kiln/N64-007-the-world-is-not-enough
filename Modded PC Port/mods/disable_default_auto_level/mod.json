@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "id": "disable_default_auto_level",
+  "name": "Disable Default Look Ahead & Auto Level",
+  "category": "Camera / Controls",
+  "source": "custom",
+  "default_enabled": true,
+  "apply_mode": "reload_required",
+  "vanilla_behavior": "New player profiles default Look Ahead (+0x04) and Auto Level (+0x07) to enabled, auto-centering pitch.",
+  "modded_behavior": "Defaults Look Ahead (+0x04) and Auto Level (+0x07) to off on player profile reset.",
+  "hooks": [
+    "SaveData_ResetPlayerProfile / SaveData_ResetMultiplayerProfile (twine_hook_apply_enhanced_visuals)"
+  ],
+  "overrides_dir": "overrides"
+}

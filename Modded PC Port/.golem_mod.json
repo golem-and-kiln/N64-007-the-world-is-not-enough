@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "id": "mod_007_the_world_is_not_enough",
+  "title": "007 The World Is Not Enough",
+  "origin": "console_port",
+  "platform": "n64",
+  "status": "active",
+  "hold_note": null,
+  "mod_overview": "Gameplay & QoL rebalance mods for 007 The World Is Not Enough (manual aiming, movement while aiming, split Use/Reload, dedicated equipment cycling, and direct Objectives shortcut).",
+  "blueprint_ids": [
+    "n64-controller-rumble-pak",
+    "n64-fps-template",
+    "universal-menu-mouse-ux"
+  ],
+  "custom_scope_notes": [
+    "Disable Auto-Aim (disable_auto_aim)",
+    "Scoped Weapon Default ADS Zoom (scoped_weapon_default_zoom)",
+    "Full Movement While Aiming (move_while_aiming)",
+    "Disable Default Look Ahead & Auto Level (disable_default_auto_level)",
+    "Split Use (F) & Reload (R) (split_use_and_reload)",
+    "Dedicated Equipment Switching (Z/X) (dedicated_equipment_cycling)",
+    "Direct Objectives Hotkey (Tab) (pause_objectives_hotkey)"
+  ],
+  "tags": [
+    "FPS",
+    "N64",
+    "PC Port"
+  ],
+  "collection_id": null,
+  "vanilla_path": "<path/to/pc> port\\007 The World Is Not Enough",
+  "modded_path": "<path/to/pc> port\\007 The World Is Not Enough",
+  "workshop_path": "./mods",
+  "decomp_path": "<path/to/007> The World Is Not Enough\\decomp",
+  "exe_relative_path": "out/TwinePort.exe",
+  "use_hardlinks": false,
+  "preserve_paths": [
+    "User Data/",
+    "save/",
+    "saves/",
+    "userdata/",
+    "profiles/",
+    "screenshots/",
+    "*.sav",
+    "*.log",
+    "!console.txt"
+  ],
+  "favorite_files": [
+    "userdata/settings.json"
+  ],
+  "source_project_title": "007 The World Is Not Enough",
+  "community_port_id": null,
+  "mod_approach": "source_fork",
+  "upstream_port_url": null,
+  "port_source_path": "<path/to/pc> port\\007 The World Is Not Enough",
+  "reference_sdk_path": null,
+  "updated_at_utc": "2026-12-07T15:53:49.9579822Z"
+}

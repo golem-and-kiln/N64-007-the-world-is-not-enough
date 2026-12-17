@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "id": "scoped_weapon_default_zoom",
+  "name": "All Guns & Scopes ADS Zoom",
+  "category": "Combat / Aiming",
+  "source": "custom",
+  "default_enabled": true,
+  "apply_mode": "reload_required",
+  "vanilla_behavior": "Player_InitDefaultWeapons leaves unscoped guns at 1.0x zoom and initializes scoped guns to 1.0x until manually zoomed.",
+  "modded_behavior": "Applies a crisp 1.25x ADS zoom-in to all unscoped guns (while preserving native weapon aim behavior) and seeds scoped guns (1..0x3A, excluding Watch Grapple 0x24) to midpoint ADS zoom 1.0 + (max_zoom - 1.0) * 0.5.",
+  "hooks": [
+    "Player_Update (twine_hook_modern_player_camera)"
+  ],
+  "overrides_dir": "overrides"
+}

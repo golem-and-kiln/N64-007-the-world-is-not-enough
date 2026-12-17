@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "id": "dedicated_equipment_cycling",
+  "name": "Dedicated Equipment Switching (Z/X) (M&K)",
+  "category": "Inventory / QoL",
+  "source": "custom",
+  "default_enabled": true,
+  "apply_mode": "reload_required",
+  "vanilla_behavior": "Weapons and gadgets share a single forward/backward cycle ring without instant last-gadget restore.",
+  "modded_behavior": "Tracks last equipped gadget (0x28..54) under Mouse & Keyboard: first Z/X restores current gadget from a weapon, and subsequent Z/X presses cycle owned gadgets directly.",
+  "hooks": [
+    "Mission_ResetStageProgress (twine_hook_post_input_actions)",
+    "Player_Update (twine_hook_modern_player_camera)"
+  ],
+  "overrides_dir": "overrides"
+}

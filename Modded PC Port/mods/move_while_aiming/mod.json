@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "id": "move_while_aiming",
+  "name": "Full Movement While Aiming (M&K)",
+  "category": "Movement / Controls",
+  "source": "custom",
+  "default_enabled": true,
+  "apply_mode": "reload_required",
+  "vanilla_behavior": "Original N64 physics zeroes forward/back walking speed when Aim (0x10000 actor/rig flag) is held, allowing only lateral strafing.",
+  "modded_behavior": "Clears the aim movement lock bit during Player_UpdatePhysicsAndCamera under Mouse & Keyboard so WASD retains full walk and strafe mobility while aiming.",
+  "hooks": [
+    "Player_UpdatePhysicsAndCamera (twine_hook_allow_move_while_aiming @ 0x8006A2C8, 0x8006ADD4)"
+  ],
+  "overrides_dir": "overrides"
+}

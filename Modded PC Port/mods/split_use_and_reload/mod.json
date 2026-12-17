@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "id": "split_use_and_reload",
+  "name": "Split Use (F) & Reload (R) (M&K)",
+  "category": "Controls / QoL",
+  "source": "custom",
+  "default_enabled": true,
+  "apply_mode": "reload_required",
+  "vanilla_behavior": "Pressing B shares Interact/Use and Reload priority on one input.",
+  "modded_behavior": "Gates Interact and Reload branches separately during Player_UpdateWeaponCombat under Mouse & Keyboard so F only interacts and R only reloads.",
+  "hooks": [
+    "Player_UpdateWeaponCombat (twine_hook_split_use_interact @ 0x80068A3C, twine_hook_split_use_reload @ 0x80068C94)"
+  ],
+  "overrides_dir": "overrides"
+}

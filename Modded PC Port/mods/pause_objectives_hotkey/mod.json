@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "id": "pause_objectives_hotkey",
+  "name": "Direct Objectives Hotkey (Tab)",
+  "category": "UI / QoL",
+  "source": "custom",
+  "default_enabled": true,
+  "apply_mode": "reload_required",
+  "vanilla_behavior": "Pressing Start/Pause opens the default Pause landing page without jumping directly to Mission Objectives.",
+  "modded_behavior": "Pressing Tab in Mouse & Keyboard mode sets the pause submenu target page directly to Objectives (page 7).",
+  "hooks": [
+    "Mission_ResetStageProgress (twine_hook_post_input_actions)",
+    "StageMenu_TransitionToSubmenu (twine_hook_pause_target_page)"
+  ],
+  "overrides_dir": "overrides"
+}

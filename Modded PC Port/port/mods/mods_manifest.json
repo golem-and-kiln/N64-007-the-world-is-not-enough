@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "port_name": "007 The World Is Not Enough",
+  "modded_exe": "out/TwinePort.exe",
+  "vanilla_exe": "out/TwinePort_Vanilla.exe",
+  "vanilla_core_scope": "RT64 Vulkan rendering (widescreen, Expansion Pak 32-bit Hi-Res, VSync, MSAA, FPS cap), MusyX audio, F1/F5/F8/F9/F11/F12 HAL features, Universal Menu Mouse UX, click-through logos/title/demo, cutscene skip fix & 0.5s cutscene-entry grace, and Retro/Custom/M&K input translation.",
+  "mods": [
+    {
+      "id": "disable_auto_aim",
+      "name": "Disable Auto-Aim",
+      "category": "Combat / Aiming",
+      "setting_key": "gameplay_mods.disable_auto_aim",
+      "default_enabled": true,
+      "vanilla_behavior": "Game enables player profile Auto-Aim magnet by default unless toggled off in the in-game options menu.",
+      "modded_behavior": "Forces profile Auto-Aim byte (+0x01) off on profile reset and during active FPS gameplay so aiming stays strictly manual.",
+      "hooks": [
+        "SaveData_ResetPlayerProfile (twine_hook_apply_enhanced_visuals)",
+        "Mission_ResetStageProgress (twine_hook_post_input_actions)"
+      ],
+      "files": [
+        "port/mods/twine_gameplay_mods.cpp"
+      ]
+    },
+    {
+      "id": "scoped_weapon_default_zoom",
+      "name": "All Guns & Scopes ADS Zoom",
+      "category": "Combat / Aiming",
+      "setting_key": "gameplay_mods.scoped_weapon_default_zoom",
+      "default_enabled": true,
+      "vanilla_behavior": "Player_InitDefaultWeapons leaves unscoped guns at 1.0x zoom and initializes scoped guns to 1.0x until manually zoomed.",
+      "modded_behavior": "Applies a crisp 1.25x ADS zoom-in to all unscoped guns (while preserving native weapon aim behavior) and seeds scoped guns (1..0x3A, excluding Watch Grapple 0x24) to midpoint ADS zoom 1.0 + (max_zoom - 1.0) * 0.5.",
+      "hooks": [
+        "Player_Update (twine_hook_modern_player_camera)"
+      ],
+      "files": [
+        "port/mods/twine_gameplay_mods.cpp"
+      ]
+    },
+    {
+      "id": "move_while_aiming",
+      "name": "Full Movement While Aiming (M&K)",
+      "category": "Movement / Controls",
+      "setting_key": "gameplay_mods.move_while_aiming",
+      "default_enabled": true,
+      "vanilla_behavior": "Original N64 physics zeroes forward/back walking speed when Aim (0x10000 actor/rig flag) is held, allowing only lateral strafing.",
+      "modded_behavior": "Clears the aim movement lock bit during Player_UpdatePhysicsAndCamera under Mouse & Keyboard so WASD retains full walk and strafe mobility while aiming.",
+      "hooks": [
+        "Player_UpdatePhysicsAndCamera (twine_hook_allow_move_while_aiming @ 0x8006A2C8, 0x8006ADD4)"
+      ],
+      "files": [
+        "port/mods/twine_gameplay_mods.cpp"
+      ]
+    },
+    {
+      "id": "disable_default_auto_level",
+      "name": "Disable Default Look Ahead & Auto Level",
+      "category": "Camera / Controls",
+      "setting_key": "gameplay_mods.disable_default_auto_level",
+      "default_enabled": true,
+      "vanilla_behavior": "New player profiles default Look Ahead (+0x04) and Auto Level (+0x07) to enabled, auto-centering pitch.",
+      "modded_behavior": "Defaults Look Ahead (+0x04) and Auto Level (+0x07) to off on player profile reset.",
+      "hooks": [
+        "SaveData_ResetPlayerProfile / SaveData_ResetMultiplayerProfile (twine_hook_apply_enhanced_visuals)"
+      ],
+      "files": [
+        "port/mods/twine_gameplay_mods.cpp"
+      ]
+    },
+    {
+      "id": "split_use_and_reload",
+      "name": "Split Use (F) & Reload (R) (M&K)",
+      "category": "Controls / QoL",
+      "setting_key": "gameplay_mods.split_use_and_reload",
+      "default_enabled": true,
+      "vanilla_behavior": "Pressing B shares Interact/Use and Reload priority on one input.",
+      "modded_behavior": "Gates Interact and Reload branches separately during Player_UpdateWeaponCombat under Mouse & Keyboard so F only interacts and R only reloads.",
+      "hooks": [
+        "Player_UpdateWeaponCombat (twine_hook_split_use_interact @ 0x80068A3C, twine_hook_split_use_reload @ 0x80068C94)"
+      ],
+      "files": [
+        "port/mods/twine_gameplay_mods.cpp"
+      ]
+    },
+    {
+      "id": "dedicated_equipment_cycling",
+      "name": "Dedicated Equipment Switching (Z/X) (M&K)",
+      "category": "Inventory / QoL",
+      "setting_key": "gameplay_mods.dedicated_equipment_cycling",
+      "default_enabled": true,
+      "vanilla_behavior": "Weapons and gadgets share a single forward/backward cycle ring without instant last-gadget restore.",
+      "modded_behavior": "Tracks last equipped gadget (0x28..54) under Mouse & Keyboard: first Z/X restores current gadget from a weapon, and subsequent Z/X presses cycle owned gadgets directly.",
+      "hooks": [
+        "Mission_ResetStageProgress (twine_hook_post_input_actions)",
+        "Player_Update (twine_hook_modern_player_camera)"
+      ],
+      "files": [
+        "port/mods/twine_gameplay_mods.cpp"
+      ]
+    },
+    {
+      "id": "pause_objectives_hotkey",
+      "name": "Direct Objectives Hotkey (Tab)",
+      "category": "UI / QoL",
+      "setting_key": "gameplay_mods.pause_objectives_hotkey",
+      "default_enabled": true,
+      "vanilla_behavior": "Pressing Start/Pause opens the default Pause landing page without jumping directly to Mission Objectives.",
+      "modded_behavior": "Pressing Tab in Mouse & Keyboard mode sets the pause submenu target page directly to Objectives (page 7).",
+      "hooks": [
+        "Mission_ResetStageProgress (twine_hook_post_input_actions)",
+        "StageMenu_TransitionToSubmenu (twine_hook_pause_target_page)"
+      ],
+      "files": [
+        "port/mods/twine_gameplay_mods.cpp"
+      ]
+    }
+  ]
+}

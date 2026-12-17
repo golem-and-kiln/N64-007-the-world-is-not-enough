@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "id": "disable_auto_aim",
+  "name": "Disable Auto-Aim",
+  "category": "Combat / Aiming",
+  "source": "custom",
+  "default_enabled": true,
+  "apply_mode": "reload_required",
+  "vanilla_behavior": "Game enables player profile Auto-Aim magnet by default unless toggled off in the in-game options menu.",
+  "modded_behavior": "Forces profile Auto-Aim byte (+0x01) off on profile reset and during active FPS gameplay so aiming stays strictly manual.",
+  "hooks": [
+    "SaveData_ResetPlayerProfile (twine_hook_apply_enhanced_visuals)",
+    "Mission_ResetStageProgress (twine_hook_post_input_actions)"
+  ],
+  "overrides_dir": "overrides"
+}
