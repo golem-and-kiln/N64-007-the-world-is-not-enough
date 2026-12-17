@@ -10,7 +10,7 @@
 
 ---
 
-**`twine64-golem`** splits the clean vanilla decompilation and the native PC port / mods into two unmistakable top-level folders for **007: The World Is Not Enough** (N64):
+**`twine64`** splits the clean vanilla decompilation and the native PC port / mods into two unmistakable top-level folders for **007: The World Is Not Enough** (N64):
 
 | Folder | Purpose |
 |---|---|
