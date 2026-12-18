@@ -18,7 +18,7 @@
 
 ---
 
-> **Start Here:** New to the decompilation? Read the **[Explorer's Guide (`Kiln Decomp/docs/GUIDE.md`)](Kiln%20Decomp/docs/GUIDE.md)** to jump straight to gameplay, combat, menu, audio, or save code.
+> **Start Here:** New to the decompilation? Read the **[Explorer's Guide (`kiln_decomp/docs/GUIDE.md`)](kiln_decomp/docs/GUIDE.md)** to jump straight to gameplay, combat, menu, audio, or save code.
 
 ## Kiln Decomp Progress
 
@@ -28,18 +28,18 @@
 
 | Folder | Files | Purpose |
 |---|---:|---|
-| [`Kiln Decomp/src/game/ai/`](Kiln%20Decomp/src/game/ai/) | 14 | Enemy/NPC behavior states, pathing, and encounter drops |
-| [`Kiln Decomp/src/game/audio/`](Kiln%20Decomp/src/game/audio/) | 28 | Sound banks, audio mixer channels, voice streams, and music playback |
-| [`Kiln Decomp/src/game/boot/`](Kiln%20Decomp/src/game/boot/) | 16 | Main loop, display setup, DMA, and scene submission |
-| [`Kiln Decomp/src/game/camera/`](Kiln%20Decomp/src/game/camera/) | 5 | Camera projection, target tracking, and viewport math |
-| [`Kiln Decomp/src/game/core/`](Kiln%20Decomp/src/game/core/) | 11 | Core engine tasks, draw slots, overlays, and mesh submission |
-| [`Kiln Decomp/src/game/input/`](Kiln%20Decomp/src/game/input/) | 27 | Controller polling, pad remapping, and input state |
-| [`Kiln Decomp/src/game/level/`](Kiln%20Decomp/src/game/level/) | 38 | Level loading, streaming, and stage state |
-| [`Kiln Decomp/src/game/math/`](Kiln%20Decomp/src/game/math/) | 16 | Vector, matrix, interpolation, and math helpers |
-| [`Kiln Decomp/src/game/mission/`](Kiln%20Decomp/src/game/mission/) | 10 | Mission logic, objectives, and scripting state |
-| [`Kiln Decomp/src/game/overlays/`](Kiln%20Decomp/src/game/overlays/) | 22 | Dynamic overlay modules and per-stage/screen code |
-| [`Kiln Decomp/src/game/player/`](Kiln%20Decomp/src/game/player/) | 21 | Player state machine, actions, and movement physics |
-| [`Kiln Decomp/src/game/render/`](Kiln%20Decomp/src/game/render/) | 26 | Scene rendering, particle emitters, lighting, and draw queues |
+| [`kiln_decomp/src/game/ai/`](kiln_decomp/src/game/ai/) | 14 | Enemy/NPC behavior states, pathing, and encounter drops |
+| [`kiln_decomp/src/game/audio/`](kiln_decomp/src/game/audio/) | 28 | Sound banks, audio mixer channels, voice streams, and music playback |
+| [`kiln_decomp/src/game/boot/`](kiln_decomp/src/game/boot/) | 16 | Main loop, display setup, DMA, and scene submission |
+| [`kiln_decomp/src/game/camera/`](kiln_decomp/src/game/camera/) | 5 | Camera projection, target tracking, and viewport math |
+| [`kiln_decomp/src/game/core/`](kiln_decomp/src/game/core/) | 11 | Core engine tasks, draw slots, overlays, and mesh submission |
+| [`kiln_decomp/src/game/input/`](kiln_decomp/src/game/input/) | 27 | Controller polling, pad remapping, and input state |
+| [`kiln_decomp/src/game/level/`](kiln_decomp/src/game/level/) | 38 | Level loading, streaming, and stage state |
+| [`kiln_decomp/src/game/math/`](kiln_decomp/src/game/math/) | 16 | Vector, matrix, interpolation, and math helpers |
+| [`kiln_decomp/src/game/mission/`](kiln_decomp/src/game/mission/) | 10 | Mission logic, objectives, and scripting state |
+| [`kiln_decomp/src/game/overlays/`](kiln_decomp/src/game/overlays/) | 22 | Dynamic overlay modules and per-stage/screen code |
+| [`kiln_decomp/src/game/player/`](kiln_decomp/src/game/player/) | 21 | Player state machine, actions, and movement physics |
+| [`kiln_decomp/src/game/render/`](kiln_decomp/src/game/render/) | 26 | Scene rendering, particle emitters, lighting, and draw queues |
 
 ## Legal & Clean-Room Notice
 
