@@ -12,17 +12,17 @@
   <p><a href="https://github.com/Golem-and-Kiln/golem"><b>Play it on Golem</b></a></p>
 </div>
 
-<p><img src=".github/badges/authors-note.svg" alt="Author's Note" /></p>
+<p align="center"><img src=".github/badges/spice-scale.svg" alt="Mostly QoL" width="680" /></p>
 
-This probably isn't the best 007 game on the N64, but it's always been my favorite to go back to — I love the look, the snappy levels, and the fact that multiplayer actually has bots. The hard part has always been wrestling with the N64 controller for an FPS, so this port is all about bringing modern aiming precision to a less-than-modern shooter while keeping the core game pretty damn vanilla:
-
-- **Modern Twin-Stick & Mouse/Keyboard Aiming:** Full dual-analog and raw mouse look with default vertical auto-leveling disabled so your aim stays exactly where you point it.
-- **Auto-Aim Removed:** With real modern stick and mouse precision, magnetic lock-on makes things too easy — so auto-aim is outright stripped out (`disable_auto_aim`).
-- **Centered Crosshair, Move While Aiming & FOV Bump:** Snapped the floaty N64 aim-box reticle straight to screen center, unlocked full movement while aiming, and gave the camera a live adjustable FOV slider (defaulting to a roomier widescreen view via RT64).
-- **Dedicated Weapon & Gadget Controls:** Split Use and Reload onto separate inputs, gave weapons and gadgets dedicated quick-cycle buttons (D-Pad Left/Right for weapons, Up/Down for gadgets), and added quick-punch and pause/objectives shortcuts.
-- **Mostly Vanilla Underneath:** Levels, enemies, bots, and pacing are untouched — it still feels a little basic next to modern shooters, and that's honestly why it's still a blast to play.
-
-<p align="center"><img src=".github/badges/spice-scale.svg" alt="Mod Spice Scale: 1/5 (Mostly QoL)" width="680" /></p>
+> This probably isn't the best 007 game on the N64, but it's always been my favorite to go back to — I love the look, the snappy levels, and the fact that multiplayer actually has bots. The hard part has always been wrestling with the N64 controller for an FPS, so this port is all about bringing modern aiming precision to a less-than-modern shooter while keeping the core game pretty damn vanilla:
+>
+> - **Modern Twin-Stick & Mouse/Keyboard Aiming:** Full dual-analog and raw mouse look with default vertical auto-leveling disabled so your aim stays exactly where you point it.
+> - **Auto-Aim Removed:** With real modern stick and mouse precision, magnetic lock-on makes things too easy — so auto-aim is outright stripped out (`disable_auto_aim`).
+> - **Centered Crosshair, Move While Aiming & FOV Bump:** Snapped the floaty N64 aim-box reticle straight to screen center, unlocked full movement while aiming, and gave the camera a live adjustable FOV slider (defaulting to a roomier widescreen view via RT64).
+> - **Dedicated Weapon & Gadget Controls:** Split Use and Reload onto separate inputs, gave weapons and gadgets dedicated quick-cycle buttons (D-Pad Left/Right for weapons, Up/Down for gadgets), and added quick-punch and pause/objectives shortcuts.
+> - **Mostly Vanilla Underneath:** Levels, enemies, bots, and pacing are untouched — it still feels a little basic next to modern shooters, and that's honestly why it's still a blast to play.
+>
+> -[SheeshFr](https://github.com/sheeshfr)
 
 ---
 
