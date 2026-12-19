@@ -1,6 +1,5 @@
 <div align="center">
   <p><img src=".github/cover.jpg" alt="007: The World Is Not Enough (N64)" width="280" /></p>
-  <h3>Kiln Decomp &amp; Golem PC Port</h3>
   <p>
     <img src=".github/badges/badge-decomp.svg" alt="Decomp Status" />
     <img src=".github/badges/badge-pc-port.svg" alt="PC Port Status" />
