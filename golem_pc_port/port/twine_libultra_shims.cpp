@@ -75,6 +75,16 @@ struct TrackedOptionListState {
 };
 static TrackedOptionListState g_tracked_option_list = {};
 
+struct MenuScrollbarDragState {
+    bool active = false;
+    uint32_t container_va = 0u;
+    uint32_t page_va = 0u;
+    float grab_offset_y = 0.0f;
+    int arrow_hold_dir = 0;      /* +1 = up, -1 = down, 0 = none */
+    int arrow_repeat_ticks = 0;
+};
+static MenuScrollbarDragState g_scrollbar_drag = {};
+
 static inline bool is_valid_rdram_va(uint32_t va) {
     return va >= 0x80000000u && va < 0x80800000u;
 }
@@ -90,6 +100,89 @@ static inline void write_rdram_f32(uint8_t* rdram, int32_t addr, float val) {
     uint32_t bits = 0;
     std::memcpy(&bits, &val, sizeof(uint32_t));
     MEM_W(addr, 0) = bits;
+}
+
+static void apply_container_scrollbar_drag(uint8_t* rdram,
+                                           uint32_t container_va,
+                                           float desired_thumb_top,
+                                           float track_y0,
+                                           float track_h,
+                                           float thumb_h) {
+    if (!rdram || !is_valid_rdram_va(container_va)) return;
+    uint32_t elems = static_cast<uint32_t>(MEM_W(static_cast<int32_t>(container_va + 0x00u), 0));
+    uint8_t elem_count = MEM_BU(static_cast<int32_t>(container_va + 0x19u), 0);
+    uint8_t vis_rows = MEM_BU(static_cast<int32_t>(container_va + 0x1Bu), 0);
+    if (!is_valid_rdram_va(elems) || elem_count == 0u || elem_count > 64u || vis_rows == 0u) {
+        return;
+    }
+
+    int total_rows = 0;
+    int cum_rows_table[64] = {};
+    for (uint8_t i = 0; i < elem_count; i++) {
+        cum_rows_table[i] = total_rows;
+        uint32_t elem = elems + static_cast<uint32_t>(i) * 0x0Cu;
+        int span = std::max<int>(1, static_cast<int>(MEM_BU(static_cast<int32_t>(elem + 0x09u), 0)));
+        total_rows += span;
+    }
+    if (total_rows <= static_cast<int>(vis_rows)) {
+        return;
+    }
+
+    const int max_scroll_row = total_rows - static_cast<int>(vis_rows);
+    const float max_travel = std::max<float>(1.0f, track_h - thumb_h);
+    const float t = std::clamp((desired_thumb_top - track_y0) / max_travel, 0.0f, 1.0f);
+    const int target_row = std::clamp<int>(
+        static_cast<int>(std::lround(t * static_cast<float>(max_scroll_row))),
+        0,
+        max_scroll_row);
+
+    const uint8_t wrap_or_mode = MEM_BU(static_cast<int32_t>(container_va + 0x1Eu), 0);
+    if (wrap_or_mode == 0u) {
+        int best_idx = 0;
+        int best_dist = 0x7FFFFFFF;
+        for (uint8_t i = 0; i < elem_count; i++) {
+            int r = cum_rows_table[i];
+            if (r > max_scroll_row) continue;
+            int dist = std::abs(r - target_row);
+            if (dist < best_dist || (dist == best_dist && target_row == max_scroll_row)) {
+                best_dist = dist;
+                best_idx = static_cast<int>(i);
+            }
+        }
+        MEM_B(static_cast<int32_t>(container_va + 0x18u), 0) = static_cast<uint8_t>(best_idx);
+        MEM_B(static_cast<int32_t>(container_va + 0x1Du), 0) = static_cast<uint8_t>(target_row);
+    } else {
+        MEM_B(static_cast<int32_t>(container_va + 0x1Du), 0) = static_cast<uint8_t>(target_row);
+        uint8_t cur_sel = MEM_BU(static_cast<int32_t>(container_va + 0x18u), 0);
+        if (cur_sel >= elem_count) cur_sel = static_cast<uint8_t>(elem_count - 1u);
+        int sel_row = cum_rows_table[cur_sel];
+        if (sel_row < target_row) {
+            uint8_t new_sel = cur_sel;
+            for (uint8_t i = 0; i < elem_count; i++) {
+                if (cum_rows_table[i] >= target_row) {
+                    new_sel = i;
+                    break;
+                }
+            }
+            MEM_B(static_cast<int32_t>(container_va + 0x18u), 0) = new_sel;
+        } else if (sel_row >= target_row + static_cast<int>(vis_rows)) {
+            uint8_t new_sel = cur_sel;
+            const int end_row = target_row + static_cast<int>(vis_rows);
+            for (int i = static_cast<int>(elem_count) - 1; i >= 0; i--) {
+                if (cum_rows_table[i] < end_row) {
+                    new_sel = static_cast<uint8_t>(i);
+                    break;
+                }
+            }
+            MEM_B(static_cast<int32_t>(container_va + 0x18u), 0) = new_sel;
+        }
+    }
+
+    MEM_H(static_cast<int32_t>(container_va + 0x14u), 0) = 0; /* zero scroll_anim_y for 1:1 drag */
+    write_rdram_f32(
+        rdram,
+        static_cast<int32_t>(container_va + 0x10u),
+        std::clamp(static_cast<float>(target_row) / static_cast<float>(total_rows), 0.0f, 1.0f));
 }
 
 static inline void set_stat_slot_digital_for_player(uint8_t* rdram, int player_idx, int stat_id, bool held, bool force_edge) {
@@ -731,6 +824,10 @@ void twine_hook_post_input_actions(uint8_t* rdram, recomp_context* ctx) {
     if (g_frame_modern.menu_back_edge)   g_menu_back_latched = true;
     g_menu_wheel_latched += g_frame_modern.menu_wheel_delta;
 
+    if (g_in_any_menu.load(std::memory_order_relaxed) == 0) {
+        g_scrollbar_drag = {};
+    }
+
     int prof = g_control_profile.load(std::memory_order_relaxed);
     if (!is_modern_fps_profile(prof)) {
         g_pending_objectives_open = false;
@@ -1050,7 +1147,10 @@ void twine_hook_mouse_menu_hover(uint8_t* rdram) {
     }
 
     uint32_t ctrl = static_cast<uint32_t>(MEM_W(static_cast<int32_t>(0x80109BB0u), 0));
-    if (!is_valid_rdram_va(ctrl)) return;
+    if (!is_valid_rdram_va(ctrl)) {
+        g_scrollbar_drag = {};
+        return;
+    }
 
     /* Consume pending modern state if Mission_ResetStageProgress didn't run on menu frame */
     TwineModernInputState extra = {};
@@ -1127,6 +1227,37 @@ void twine_hook_mouse_menu_hover(uint8_t* rdram) {
     AuxiliaryBox footer_accept;
     AuxiliaryBox scroll_up;
     AuxiliaryBox scroll_down;
+    AuxiliaryBox scroll_track;
+    AuxiliaryBox scroll_thumb;
+
+    /* Resolve active scrollable IndexedContainer for current page / focus before scanning entries
+     * so we pick the matching scrollbar widget when lookup_mode/list_idx selects the 2nd instance. */
+    uint32_t cur_entry_ptr = static_cast<uint32_t>(MEM_W(static_cast<int32_t>(ctrl + 0x18u), 0));
+    uint32_t cur_tick_cb = is_valid_rdram_va(cur_entry_ptr)
+                               ? static_cast<uint32_t>(MEM_W(static_cast<int32_t>(cur_entry_ptr + 0x04u), 0))
+                               : 0u;
+    const bool in_pak_file_list = (cur_tick_cb == 0x80024BDCu);
+    uint32_t active_container = 0u;
+    uint32_t active_filter_mode = 2u;
+    uint32_t active_list_idx = 0u;
+    if (in_pak_file_list) { /* PakMenu_ExecuteSlotAction */
+        active_container = 0x80107EA8u;
+        active_filter_mode = 2u;
+        active_list_idx = 0u;
+    } else if (cur_tick_cb != 0x800247A8u && /* Do not hijack Load/Save focus while still in PakMenu_UpdateSlotSelection */
+               g_tracked_option_list.stale_ticks <= 2 &&
+               g_tracked_option_list.page_va == page &&
+               is_valid_rdram_va(g_tracked_option_list.container_va)) {
+        active_container = g_tracked_option_list.container_va;
+        active_filter_mode = g_tracked_option_list.filter_mode;
+        active_list_idx = g_tracked_option_list.list_idx;
+    }
+
+    uint32_t thumb_entry_va = 0u;
+    uint32_t scroll_up_match_count = 0u;
+    uint32_t scroll_down_match_count = 0u;
+    uint32_t thumb_match_count = 0u;
+    const bool want_second_scrollbar = (active_list_idx != 0u);
 
     if (is_valid_rdram_va(page)) {
         uint8_t count = MEM_BU(static_cast<int32_t>(page + 0x05u), 0);
@@ -1183,8 +1314,19 @@ void twine_hook_mouse_menu_hover(uint8_t* rdram) {
                 uint16_t cx = MEM_HU(static_cast<int32_t>(ov + 0x20u), 0);
                 int16_t cy = static_cast<int16_t>(MEM_H(static_cast<int32_t>(ov + 0x22u), 0));
 
-                /* Scan non-selectable footer ((B) Back, Select (A) / Start (A)) and scrollbar arrow entries */
+                /* Scan non-selectable footer ((B) Back, Select (A) / Start (A)) and scrollbar arrow/thumb entries */
                 if ((style_flags & 0x0080u) == 0u) {
+                    if (text_id == 0x0004u) {
+                        uint32_t track_len = static_cast<uint32_t>(MEM_W(static_cast<int32_t>(ent + 0x14u), 0));
+                        if (track_len >= 8u && track_len <= 240u) {
+                            thumb_match_count++;
+                            if (thumb_entry_va == 0u || (want_second_scrollbar && thumb_match_count == 2u)) {
+                                thumb_entry_va = ent;
+                            }
+                        }
+                        continue;
+                    }
+
                     const bool is_sprite = (layout_flags & 0x80u) != 0u;
                     float fw = 0.0f;
                     float fh = 0.0f;
@@ -1211,9 +1353,17 @@ void twine_hook_mouse_menu_hover(uint8_t* rdram) {
                     uint32_t spr = static_cast<uint32_t>(MEM_W(static_cast<int32_t>(ent + 0x20u), 0));
 
                     if (is_sprite && text_id == 0x00ABu) {
-                        scroll_up.merge(ex0, ey0, ex1, ey1, ent);
+                        scroll_up_match_count++;
+                        if (!scroll_up.valid || (want_second_scrollbar && scroll_up_match_count == 2u)) {
+                            scroll_up = {};
+                            scroll_up.merge(ex0, ey0, ex1, ey1, ent);
+                        }
                     } else if (is_sprite && text_id == 0x00ACu) {
-                        scroll_down.merge(ex0, ey0, ex1, ey1, ent);
+                        scroll_down_match_count++;
+                        if (!scroll_down.valid || (want_second_scrollbar && scroll_down_match_count == 2u)) {
+                            scroll_down = {};
+                            scroll_down.merge(ex0, ey0, ex1, ey1, ent);
+                        }
                     } else if (cy >= 185) {
                         if ((!is_sprite && text_id == 0x0005u) ||
                             (is_sprite && (text_id == 0x0005u || spr == 0x000B0025u))) {
@@ -1287,10 +1437,56 @@ void twine_hook_mouse_menu_hover(uint8_t* rdram) {
     scroll_up.pad(4.0f, 4.0f, 4.0f);
     scroll_down.pad(4.0f, 4.0f, 4.0f);
 
+    bool thumb_valid = false;
+    float track_y0 = 0.0f;
+    float track_h = 0.0f;
+    float thumb_y0 = 0.0f;
+    float thumb_h = 0.0f;
+    if (is_valid_rdram_va(thumb_entry_va)) {
+        uint32_t thumb_ov = static_cast<uint32_t>(MEM_W(static_cast<int32_t>(thumb_entry_va + 0x08u), 0));
+        if (is_valid_rdram_va(thumb_ov)) {
+            track_y0 = static_cast<float>(MEM_HU(static_cast<int32_t>(thumb_entry_va + 0x1Au), 0));
+            track_h = static_cast<float>(static_cast<uint32_t>(MEM_W(static_cast<int32_t>(thumb_entry_va + 0x14u), 0)));
+            const float thumb_x0 = static_cast<float>(MEM_HU(static_cast<int32_t>(thumb_ov + 0x20u), 0));
+            const float thumb_w = std::max<float>(static_cast<float>(MEM_HU(static_cast<int32_t>(thumb_ov + 0x26u), 0)), 8.0f);
+            thumb_y0 = static_cast<float>(static_cast<int16_t>(MEM_H(static_cast<int32_t>(thumb_ov + 0x22u), 0)));
+            thumb_h = std::max<float>(static_cast<float>(MEM_BU(static_cast<int32_t>(thumb_ov + 0x29u), 0)), 4.0f);
+            if (track_h >= 8.0f) {
+                float sx0 = thumb_x0 - 5.0f;
+                float sx1 = thumb_x0 + thumb_w + 5.0f;
+                if (scroll_up.valid) {
+                    sx0 = std::min(sx0, scroll_up.x0);
+                    sx1 = std::max(sx1, scroll_up.x1);
+                }
+                if (scroll_down.valid) {
+                    sx0 = std::min(sx0, scroll_down.x0);
+                    sx1 = std::max(sx1, scroll_down.x1);
+                }
+                scroll_track.merge(sx0, track_y0 - 2.0f, sx1, track_y0 + track_h + 2.0f, thumb_entry_va);
+                scroll_thumb.merge(sx0, thumb_y0 - 2.0f, sx1, thumb_y0 + thumb_h + 2.0f, thumb_entry_va);
+                thumb_valid = true;
+            }
+        }
+    }
+
+    if (!extra.mouse_lmb_held ||
+        g_scrollbar_drag.page_va != page ||
+        g_scrollbar_drag.container_va != active_container ||
+        !is_valid_rdram_va(active_container) ||
+        !thumb_valid) {
+        g_scrollbar_drag.active = false;
+    }
+    if (!extra.mouse_lmb_held) {
+        g_scrollbar_drag.arrow_hold_dir = 0;
+        g_scrollbar_drag.arrow_repeat_ticks = 0;
+    }
+
     const bool hit_footer_back = footer_back.hit(vx, vy);
     const bool hit_footer_accept = !hit_footer_back && !found_hit && footer_accept.hit(vx, vy);
     const bool hit_scroll_up = !hit_footer_back && !hit_footer_accept && scroll_up.hit(vx, vy);
     const bool hit_scroll_down = !hit_footer_back && !hit_footer_accept && !hit_scroll_up && scroll_down.hit(vx, vy);
+    const bool hit_scroll_thumb = !hit_footer_back && !hit_footer_accept && !hit_scroll_up && !hit_scroll_down && scroll_thumb.hit(vx, vy);
+    const bool hit_scroll_track = !hit_footer_back && !hit_footer_accept && !hit_scroll_up && !hit_scroll_down && scroll_track.hit(vx, vy);
 
     auto apply_aux_highlight = [&](const AuxiliaryBox& box, bool hovered) {
         if (!box.valid || !is_valid_rdram_va(box.highlight_ent)) return;
@@ -1308,29 +1504,26 @@ void twine_hook_mouse_menu_hover(uint8_t* rdram) {
     apply_aux_highlight(footer_accept, hit_footer_accept);
     apply_aux_highlight(scroll_up, hit_scroll_up);
     apply_aux_highlight(scroll_down, hit_scroll_down);
+    apply_aux_highlight(scroll_thumb, hit_scroll_thumb || g_scrollbar_drag.active);
 
-    /* Resolve active scrollable IndexedContainer for current page / focus */
-    uint32_t cur_entry_ptr = static_cast<uint32_t>(MEM_W(static_cast<int32_t>(ctrl + 0x18u), 0));
-    uint32_t cur_tick_cb = is_valid_rdram_va(cur_entry_ptr)
-                               ? static_cast<uint32_t>(MEM_W(static_cast<int32_t>(cur_entry_ptr + 0x04u), 0))
-                               : 0u;
-    const bool in_pak_file_list = (cur_tick_cb == 0x80024BDCu);
-    uint32_t active_container = 0u;
-    uint32_t active_filter_mode = 2u;
-    if (in_pak_file_list) { /* PakMenu_ExecuteSlotAction */
-        active_container = 0x80107EA8u;
-        active_filter_mode = 2u;
-    } else if (cur_tick_cb != 0x800247A8u && /* Do not hijack Load/Save focus while still in PakMenu_UpdateSlotSelection */
-               g_tracked_option_list.stale_ticks <= 2 &&
-               g_tracked_option_list.page_va == page &&
-               is_valid_rdram_va(g_tracked_option_list.container_va)) {
-        active_container = g_tracked_option_list.container_va;
-        active_filter_mode = g_tracked_option_list.filter_mode;
+    if (accept_click && hit_scroll_track && thumb_valid && is_valid_rdram_va(active_container)) {
+        g_scrollbar_drag.active = true;
+        g_scrollbar_drag.container_va = active_container;
+        g_scrollbar_drag.page_va = page;
+        g_scrollbar_drag.grab_offset_y = hit_scroll_thumb ? (vy - thumb_y0) : (thumb_h * 0.5f);
+        apply_container_scrollbar_drag(
+            rdram, active_container, vy - g_scrollbar_drag.grab_offset_y, track_y0, track_h, thumb_h);
+        return;
+    }
+    if (g_scrollbar_drag.active && extra.mouse_lmb_held && thumb_valid && is_valid_rdram_va(active_container)) {
+        apply_container_scrollbar_drag(
+            rdram, active_container, vy - g_scrollbar_drag.grab_offset_y, track_y0, track_h, thumb_h);
+        return;
     }
 
     int hit_list_row = -1;
     if (is_valid_rdram_va(active_container) &&
-        !hit_footer_back && !hit_footer_accept && !hit_scroll_up && !hit_scroll_down && !found_hit) {
+        !hit_footer_back && !hit_footer_accept && !hit_scroll_up && !hit_scroll_down && !hit_scroll_track && !found_hit) {
         uint8_t wrap_or_mode = MEM_BU(static_cast<int32_t>(active_container + 0x1Eu), 0);
         if (wrap_or_mode != 0u) {
             uint32_t elems = static_cast<uint32_t>(MEM_W(static_cast<int32_t>(active_container + 0x00u), 0));
@@ -1401,7 +1594,9 @@ void twine_hook_mouse_menu_hover(uint8_t* rdram) {
 
     auto inject_scroll_step = [&](bool up) {
         MEM_H(static_cast<int32_t>(ctrl + 0x2Au), 0) = 0x001Du; /* allow immediate step */
-        const bool use_c_scroll = (active_container != 0u && active_filter_mode == 0u);
+        const bool use_c_scroll =
+            (active_container != 0u && active_filter_mode != 1u) ||
+            (active_container == 0u && scroll_up.valid && scroll_down.valid);
         if (up) {
             const int slot = use_c_scroll ? 0x25 : 0x1E;
             set_stat_slot_digital(rdram, slot, true, true);
@@ -1422,8 +1617,12 @@ void twine_hook_mouse_menu_hover(uint8_t* rdram) {
             g_injected_menu_slots_mask |= (1u << 4);
         } else if (hit_scroll_up) {
             inject_scroll_step(true);
+            g_scrollbar_drag.arrow_hold_dir = 1;
+            g_scrollbar_drag.arrow_repeat_ticks = 8;
         } else if (hit_scroll_down) {
             inject_scroll_step(false);
+            g_scrollbar_drag.arrow_hold_dir = -1;
+            g_scrollbar_drag.arrow_repeat_ticks = 8;
         } else if (hit_list_row >= 0) {
             set_stat_slot_digital(rdram, 0x2A, true, true);
             g_injected_menu_slots_mask |= (1u << 4);
@@ -1443,8 +1642,24 @@ void twine_hook_mouse_menu_hover(uint8_t* rdram) {
     } else if (back_click) {
         set_stat_slot_digital(rdram, 0x24, true, true);
         g_injected_menu_slots_mask |= (1u << 3);
+    } else if (extra.mouse_lmb_held && g_scrollbar_drag.arrow_hold_dir != 0) {
+        if ((g_scrollbar_drag.arrow_hold_dir > 0 && hit_scroll_up) ||
+            (g_scrollbar_drag.arrow_hold_dir < 0 && hit_scroll_down)) {
+            if (--g_scrollbar_drag.arrow_repeat_ticks <= 0) {
+                inject_scroll_step(g_scrollbar_drag.arrow_hold_dir > 0);
+                g_scrollbar_drag.arrow_repeat_ticks = 3;
+            }
+        } else {
+            g_scrollbar_drag.arrow_hold_dir = 0;
+            g_scrollbar_drag.arrow_repeat_ticks = 0;
+        }
     } else if (wheel_delta != 0) {
-        inject_scroll_step(wheel_delta > 0);
+        const int step_dir = (wheel_delta > 0) ? 1 : -1;
+        inject_scroll_step(step_dir > 0);
+        const int rem = wheel_delta - step_dir;
+        if (rem != 0) {
+            g_menu_wheel_latched = std::clamp(g_menu_wheel_latched + rem, -4, 4);
+        }
     }
 }
 

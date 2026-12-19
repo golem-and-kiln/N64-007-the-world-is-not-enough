@@ -693,17 +693,18 @@ void TwineControls_MapXboxToN64(const TwineXboxInput *in,
         out->stick_x = (int8_t)isx;
         out->stick_y = (int8_t)isy;
 
+        float c_thresh = (cfg->c_stick_threshold > 0.0f) ? cfg->c_stick_threshold : 0.45f;
         uint16_t btns = 0;
-        if (in->a)           btns |= TWINE_N64_A;      /* Jump / Menu Confirm */
-        if (in->b)           btns |= TWINE_N64_B;      /* Crouch / Menu Cancel */
-        if (in->start)       btns |= TWINE_N64_START;  /* Pause */
-        if (in->lb)          btns |= TWINE_N64_C_UP;   /* Prev Weapon / Menu Scroll Up */
-        if (in->rb)          btns |= TWINE_N64_C_DOWN; /* Reload / Menu Scroll Down */
-        if (in->back_select) btns |= TWINE_N64_L;      /* Objectives */
-        if (in->dpad_up)     btns |= TWINE_N64_DPAD_UP;
-        if (in->dpad_down)   btns |= TWINE_N64_DPAD_DOWN;
-        if (in->dpad_left)   btns |= TWINE_N64_DPAD_LEFT;
-        if (in->dpad_right)  btns |= TWINE_N64_DPAD_RIGHT;
+        if (in->a)                         btns |= TWINE_N64_A;      /* Jump / Menu Confirm */
+        if (in->b)                         btns |= TWINE_N64_B;      /* Crouch / Menu Cancel */
+        if (in->start)                     btns |= TWINE_N64_START;  /* Pause */
+        if (in->lb || in->ry >= c_thresh)  btns |= TWINE_N64_C_UP;   /* Menu Scroll Up (LB / Right Stick Up) */
+        if (in->rb || in->ry <= -c_thresh) btns |= TWINE_N64_C_DOWN; /* Menu Scroll Down (RB / Right Stick Down) */
+        if (in->back_select)               btns |= TWINE_N64_L;      /* Objectives */
+        if (in->dpad_up)                   btns |= TWINE_N64_DPAD_UP;
+        if (in->dpad_down)                 btns |= TWINE_N64_DPAD_DOWN;
+        if (in->dpad_left)                 btns |= TWINE_N64_DPAD_LEFT;
+        if (in->dpad_right)                btns |= TWINE_N64_DPAD_RIGHT;
         out->buttons = btns;
         out->errnum = 0;
         return;

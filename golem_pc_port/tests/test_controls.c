@@ -505,6 +505,25 @@ static void test_modern_twin_stick_controller_mapping(void) {
                   TWINE_N64_A | TWINE_N64_B | TWINE_N64_START | TWINE_N64_C_UP | TWINE_N64_C_DOWN | TWINE_N64_L,
                   "Modern MapXboxToN64 outputs menu-friendly pad and never triggers C-Left/C-Right from Right Stick");
 
+    memset(&xb, 0, sizeof(xb));
+    xb.ry = 0.80f;
+    TwineControls_MapXboxToN64(&xb, &cfg, &pad);
+    EXPECT_EQ_U16(pad.buttons, TWINE_N64_C_UP,
+                  "Modern Right Stick Up outputs C-Up for C-button scrollbars");
+
+    memset(&xb, 0, sizeof(xb));
+    xb.ry = -0.80f;
+    TwineControls_MapXboxToN64(&xb, &cfg, &pad);
+    EXPECT_EQ_U16(pad.buttons, TWINE_N64_C_DOWN,
+                  "Modern Right Stick Down outputs C-Down for C-button scrollbars");
+
+    memset(&xb, 0, sizeof(xb));
+    xb.rx = 0.95f;
+    xb.ry = 0.20f;
+    TwineControls_MapXboxToN64(&xb, &cfg, &pad);
+    EXPECT_EQ_U16(pad.buttons, 0,
+                  "Modern Right Stick X and sub-threshold Y never trigger C-buttons");
+
     /* Full Modern Twin-Stick state mapping */
     TwineModernInputState mod;
     memset(&mod, 0, sizeof(mod));

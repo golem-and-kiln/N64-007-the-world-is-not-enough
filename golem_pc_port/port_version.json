@@ -1,6 +1,6 @@
 {
-  "version": "1.0.22",
-  "updatedUtc": "2026-12-19T18:39:06.5990081Z",
-  "notes": "Swap D-Pad Left/Right (weapons) and Up/Down (equipment) in Modern controller layout; prevent gadget switching during scope zoom.",
+  "version": "1.0.23",
+  "updatedUtc": "2026-12-19T19:02:00.0000000Z",
+  "notes": "Add Right Stick, mouse wheel, and click-and-drag scrollbar support for C-button menus (Objectives, Briefing, Cinematics).",
   "contentHash": "ceca424d8ffea952"
 }
