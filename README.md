@@ -1,5 +1,5 @@
 <div align="center">
-  <h1>007: The World Is Not Enough (N64)</h1>
+  <p><img src=".github/cover.jpg" alt="007: The World Is Not Enough (N64)" width="280" /></p>
   <h3>Kiln Decomp &amp; Golem PC Port</h3>
   <p>
     <img src=".github/badges/badge-decomp.svg" alt="Decomp Status" />
@@ -10,7 +10,7 @@
   </p>
   <p>Vibe coded by <a href="https://github.com/sheeshfr"><b>SheeshFr</b></a></p>
   <p><a href="https://github.com/Golem-and-Kiln/golem"><img src="https://raw.githubusercontent.com/Golem-and-Kiln/golem/main/src/Assets/golem-logo.png" alt="Golem Logo" width="80" /></a></p>
-  <p><a href="https://github.com/Golem-and-Kiln/golem"><b>Play it via Golem NOW!</b></a></p>
+  <p><a href="https://github.com/Golem-and-Kiln/golem"><b>Play it on Golem</b></a></p>
 </div>
 
 > [!IMPORTANT]
