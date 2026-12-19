@@ -57,6 +57,46 @@ GolemOverlayState g_state{};
 bool g_state_initialized = false;
 uint64_t g_last_perf_counter = 0;
 
+struct TwineGameActionMeta {
+    const char *id;
+    const char *name;
+    const char *note;
+    int kbm_action;       /* TwineKbmAction or -1 if fixed */
+    int ctrl_action;      /* TwineCtrlAction or -1 if fixed */
+    const char *fixed_kbm;
+    const char *fixed_ctrl;
+};
+
+static const TwineGameActionMeta kTwineGameActions[] = {
+    { "move_forward",       "Move Forward",                "",                                       TWINE_KBM_MOVE_FORWARD,       -1,                            nullptr,      "Left Stick Up"    },
+    { "move_backward",      "Move Backward",               "",                                       TWINE_KBM_MOVE_BACKWARD,      -1,                            nullptr,      "Left Stick Down"  },
+    { "strafe_left",        "Strafe Left",                 "",                                       TWINE_KBM_STRAFE_LEFT,        -1,                            nullptr,      "Left Stick Left"  },
+    { "strafe_right",       "Strafe Right",                "",                                       TWINE_KBM_STRAFE_RIGHT,       -1,                            nullptr,      "Left Stick Right" },
+    { "aim_look",           "Aim / Camera Look",           "Smooth FPS look",                        -1,                           -1,                            "Mouse Move", "Right Stick"      },
+    { "shoot",              "Shoot / Fire",                "",                                       TWINE_KBM_SHOOT,              TWINE_CTRL_SHOOT,              nullptr,      nullptr            },
+    { "aim_zoom",           "Aim / Zoom (ADS)",            "",                                       TWINE_KBM_AIM_ZOOM,           TWINE_CTRL_AIM_ZOOM,           nullptr,      nullptr            },
+    { "jump",               "Jump",                        "",                                       TWINE_KBM_JUMP,               TWINE_CTRL_JUMP,               nullptr,      nullptr            },
+    { "crouch",             "Crouch",                      "",                                       TWINE_KBM_CROUCH,             TWINE_CTRL_CROUCH,             nullptr,      nullptr            },
+    { "use",                "Use / Interact",              "Interacts with objects; also reloads on controller", TWINE_KBM_USE,                TWINE_CTRL_USE,                nullptr,      nullptr            },
+    { "reload",             "Reload",                      "",                                       TWINE_KBM_RELOAD,             TWINE_CTRL_RELOAD,             nullptr,      nullptr            },
+    { "next_weapon",        "Next Weapon",                 "Zooms scope in while aiming on D-Pad",   TWINE_KBM_NEXT_WEAPON,        TWINE_CTRL_NEXT_WEAPON,        nullptr,      nullptr            },
+    { "prev_weapon",        "Previous Weapon",             "Zooms scope out while aiming on D-Pad",  TWINE_KBM_PREV_WEAPON,        TWINE_CTRL_PREV_WEAPON,        nullptr,      nullptr            },
+    { "next_gadget",        "Next Equipment / Gadget",     "Cycles owned gadgets forward",           TWINE_KBM_NEXT_GADGET,        TWINE_CTRL_NEXT_GADGET,        nullptr,      nullptr            },
+    { "prev_gadget",        "Previous Equipment / Gadget", "Cycles owned gadgets backward",          TWINE_KBM_PREV_GADGET,        TWINE_CTRL_PREV_GADGET,        nullptr,      nullptr            },
+    { "swap_weapon_gadget", "Swap Weapon / Equipment",     "Toggles between last weapon and gadget", TWINE_KBM_SWAP_WEAPON_GADGET, TWINE_CTRL_SWAP_WEAPON_GADGET, nullptr,      nullptr            },
+    { "punch",              "Punch / Quick Melee",         "Dedicated punch from any weapon/gadget", TWINE_KBM_PUNCH,              TWINE_CTRL_PUNCH,              nullptr,      nullptr            },
+    { "objectives",         "Objectives",                  "Opens mission objectives page",          TWINE_KBM_OBJECTIVES,         TWINE_CTRL_OBJECTIVES,         nullptr,      nullptr            },
+    { "pause",              "Pause / Menu",                "",                                       TWINE_KBM_PAUSE,              TWINE_CTRL_PAUSE,              nullptr,      nullptr            },
+};
+static constexpr int kTwineGameActionCount = (int)(sizeof(kTwineGameActions) / sizeof(kTwineGameActions[0]));
+
+int g_kbm_capture_row = -1;
+bool g_kbm_capture_ready = false;
+TwineKbmBinding g_kbm_capture_result = { TWINE_KBM_NONE, 0 };
+uint32_t g_last_ovl_activity_ms = 0;
+uint32_t g_last_ovl_render_ms = 0;
+bool g_ovl_is_software = false;
+
 bool is_running_under_wine(void) {
 #ifdef _WIN32
     static int s_cached = -1;
@@ -188,10 +228,13 @@ bool ensure_imgui_initialized(void) {
         if (!g_ovl_window) return false;
         if (is_running_under_wine()) {
             g_ovl_renderer = SDL_CreateRenderer(g_ovl_window, -1, SDL_RENDERER_SOFTWARE);
+            g_ovl_is_software = true;
         } else {
             g_ovl_renderer = SDL_CreateRenderer(g_ovl_window, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
+            g_ovl_is_software = false;
             if (!g_ovl_renderer) {
                 g_ovl_renderer = SDL_CreateRenderer(g_ovl_window, -1, SDL_RENDERER_SOFTWARE);
+                g_ovl_is_software = true;
             }
         }
         attach_overlay_owner_and_clamp(g_ovl_window);
@@ -229,6 +272,11 @@ bool ensure_imgui_initialized(void) {
 }
 
 void close_overlay_internal(void) {
+    TwineControls_CancelCapture();
+    TwineControls_CancelCtrlActionCapture();
+    g_kbm_capture_row = -1;
+    g_kbm_capture_ready = false;
+    TwineControls_SetExternalCaptureActive(false);
     if (g_ovl_mode == OVL_MODE_BUG_REPORT && TwineBugReport_IsActive()) {
         TwineBugReport_Cancel();
     }
@@ -354,8 +402,8 @@ void sync_state_from_port(TwinePortSettings *settings,
         c.controller_mapping_title = "Modern Twin-Stick FPS Mapping";
         c.mapping_bullets.push_back("Left Stick: Move & Strafe  |  Right Stick: Smooth FPS Look (Dual-Zone Curve)");
         c.mapping_bullets.push_back("RT: Shoot  |  LT: Aim / Zoom (ADS)  |  A: Jump  |  B: Crouch");
-        c.mapping_bullets.push_back("X: Use / Interact  |  RB: Reload  |  Y / LB: Next / Prev Weapon");
-        c.mapping_bullets.push_back("D-Pad L/R: Equipment  |  D-Pad U/D: Scope Zoom  |  Back: Objectives  |  Start: Pause");
+        c.mapping_bullets.push_back("X: Use / Reload  |  RB: Reload  |  Y: Swap Weapon / Equipment  |  RS Click: Punch");
+        c.mapping_bullets.push_back("D-Pad L/R: Weapons  |  D-Pad U/D: Equipment (Scope Zoom while aiming)  |  Back: Objectives  |  Start: Pause");
     }
     c.mkb_mapping_bullets.clear();
     c.mkb_mapping_bullets.push_back("Mouse: Camera Look (Auto-locked in FPS; Free cursor in Menus)");
@@ -364,9 +412,9 @@ void sync_state_from_port(TwinePortSettings *settings,
                                         ? "WASD: Move / Strafe (including while Aiming)"
                                         : "WASD: Move / Strafe (Vanilla: strafe-only while aiming)");
     c.mkb_mapping_bullets.push_back(TwineMods_IsSplitUseReloadActive()
-                                        ? "Space: Jump  |  C: Crouch  |  F: Use  |  R: Reload"
-                                        : "Space: Jump  |  C: Crouch  |  F / R: Interact / Reload (shared B)");
-    c.mkb_mapping_bullets.push_back("Scroll Wheel: Weapons (1st scroll from equipment restores weapon)");
+                                        ? "Space: Jump  |  C: Crouch  |  F: Use  |  R: Reload  |  V: Punch"
+                                        : "Space: Jump  |  C: Crouch  |  F / R: Interact / Reload (shared B)  |  V: Punch");
+    c.mkb_mapping_bullets.push_back("Scroll Wheel: Weapons  |  Q: Swap Weapon / Equipment");
     if (TwineMods_IsDedicatedEquipmentCycleActive()) {
         c.mkb_mapping_bullets.push_back("Z / X: Equipment (1st press from weapon equips current gadget)");
     }
@@ -374,8 +422,39 @@ void sync_state_from_port(TwinePortSettings *settings,
                                         ? "Tab: Objectives  |  Esc: Start / Pause Menu"
                                         : "Tab / Esc: Start / Pause Menu");
 
+    int ctrl_cap_act = -1;
+    bool ctrl_capturing = TwineControls_IsCapturingCtrlAction(&ctrl_cap_act);
+    c.action_bindings.resize((size_t)kTwineGameActionCount);
+    for (int i = 0; i < kTwineGameActionCount; i++) {
+        const auto &meta = kTwineGameActions[i];
+        auto &row = c.action_bindings[(size_t)i];
+        row.id = meta.id;
+        row.action_name = meta.name;
+        row.note = meta.note ? meta.note : "";
+        if (meta.kbm_action >= 0) {
+            char kbuf[64] = {};
+            TwineControls_FormatKbmInput(&settings->controls.kbm_bindings[meta.kbm_action], kbuf, (int)sizeof(kbuf));
+            row.kbm_text = kbuf;
+            row.kbm_rebindable = true;
+            row.is_capturing_kbm = (g_kbm_capture_row == i);
+        } else {
+            row.kbm_text = meta.fixed_kbm ? meta.fixed_kbm : "";
+            row.kbm_rebindable = false;
+            row.is_capturing_kbm = false;
+        }
+        if (meta.ctrl_action >= 0) {
+            row.controller_text = TwineControls_FormatCtrlInput(settings->controls.ctrl_bindings[meta.ctrl_action]);
+            row.controller_rebindable = true;
+            row.is_capturing_controller = (ctrl_capturing && ctrl_cap_act == meta.ctrl_action);
+        } else {
+            row.controller_text = meta.fixed_ctrl ? meta.fixed_ctrl : "";
+            row.controller_rebindable = false;
+            row.is_capturing_controller = false;
+        }
+    }
+
     int cap_idx = -1;
-    bool capturing = TwineControls_IsCapturing(&cap_idx);
+    bool capturing = TwineControls_IsCapturing(&cap_idx) && cap_idx >= 0;
     c.custom_bindings.resize(TWINE_KB_COUNT);
     for (int i = 0; i < TWINE_KB_COUNT; i++) {
         c.custom_bindings[i].action_name = TwineControls_GetN64ActionName(i);
@@ -595,7 +674,9 @@ void TwineOverlay_SetOpen(bool open) {
         }
         g_ovl_mode = OVL_MODE_SETTINGS;
         g_state.active_tab = GolemOverlayTab::QuickMenu;
-        GolemOverlay_ResetGamepadNav(true, SDL_GetTicks());
+        g_last_ovl_activity_ms = SDL_GetTicks();
+        g_last_ovl_render_ms = 0;
+        GolemOverlay_ResetGamepadNav(true, g_last_ovl_activity_ms);
         if (ensure_imgui_initialized() && g_ovl_window) {
             int w = 1280, h = 720;
             GolemOverlay_GetRecommendedWindowSize(g_main_window ? (void *)g_main_window : (void *)g_ovl_window, false, &w, &h);
@@ -619,6 +700,8 @@ void TwineOverlay_OpenBugReportModal(void) {
         return;
     }
     g_ovl_mode = OVL_MODE_BUG_REPORT;
+    g_last_ovl_activity_ms = SDL_GetTicks();
+    g_last_ovl_render_ms = 0;
     g_state.bug_report.note[0] = '\0';
     g_state.bug_report.include_shot = TwineBugReport_HasShot();
     g_state.bug_report.include_audio = false;
@@ -657,13 +740,52 @@ bool TwineOverlay_IsOverlayWindowId(unsigned window_id) {
     return g_ovl_window && SDL_GetWindowID(g_ovl_window) == window_id;
 }
 
+void TwineOverlay_NoteActivity(void) {
+    g_last_ovl_activity_ms = SDL_GetTicks();
+}
+
 bool TwineOverlay_ProcessSdlEvent(const SDL_Event *ev) {
     if (!g_imgui_ready || !ev) return false;
     if (ev->type == SDL_CONTROLLERDEVICEADDED || ev->type == SDL_CONTROLLERDEVICEREMOVED) {
         ImGui_ImplSDL2_ProcessEvent(ev);
-        return g_ovl_mode != OVL_MODE_NONE;
+        if (g_ovl_mode != OVL_MODE_NONE) {
+            g_last_ovl_activity_ms = SDL_GetTicks();
+            return true;
+        }
+        return false;
     }
     if (g_ovl_mode == OVL_MODE_NONE) return false;
+    if (ev->type == SDL_MOUSEMOTION || ev->type == SDL_MOUSEBUTTONDOWN || ev->type == SDL_MOUSEBUTTONUP ||
+        ev->type == SDL_MOUSEWHEEL || ev->type == SDL_KEYDOWN || ev->type == SDL_KEYUP ||
+        ev->type == SDL_TEXTINPUT || ev->type == SDL_CONTROLLERBUTTONDOWN || ev->type == SDL_CONTROLLERAXISMOTION ||
+        ev->type == SDL_WINDOWEVENT) {
+        g_last_ovl_activity_ms = SDL_GetTicks();
+    }
+    if (g_ovl_mode == OVL_MODE_SETTINGS && g_kbm_capture_row >= 0) {
+        if (ev->type == SDL_KEYDOWN && !ev->key.repeat) {
+            if (ev->key.keysym.scancode == SDL_SCANCODE_ESCAPE) {
+                g_kbm_capture_row = -1;
+                g_kbm_capture_ready = false;
+                TwineControls_SetExternalCaptureActive(false);
+            } else {
+                g_kbm_capture_result = TwineKbmBinding{ TWINE_KBM_KEY, (int16_t)ev->key.keysym.scancode };
+                g_kbm_capture_ready = true;
+            }
+            return true;
+        }
+        if (ev->type == SDL_MOUSEBUTTONDOWN) {
+            if (ev->button.button >= 1 && ev->button.button <= 5) {
+                g_kbm_capture_result = TwineKbmBinding{ TWINE_KBM_MOUSE_BTN, (int16_t)ev->button.button };
+                g_kbm_capture_ready = true;
+            }
+            return true;
+        }
+        if (ev->type == SDL_MOUSEWHEEL && ev->wheel.y != 0) {
+            g_kbm_capture_result = TwineKbmBinding{ TWINE_KBM_WHEEL, (int16_t)(ev->wheel.y > 0 ? 1 : -1) };
+            g_kbm_capture_ready = true;
+            return true;
+        }
+    }
     ImGui_ImplSDL2_ProcessEvent(ev);
     return true;
 }
@@ -677,16 +799,37 @@ unsigned TwineOverlay_Render(TwinePortSettings *settings,
     if (g_ovl_mode == OVL_MODE_NONE || !settings) return 0;
     if (!ensure_imgui_initialized()) return 0;
 
-    if (is_running_under_wine()) {
-        static uint32_t s_last_sw_ms = 0;
+    {
         const uint32_t tick_ms = SDL_GetTicks();
-        if (s_last_sw_ms != 0 && (tick_ms - s_last_sw_ms) < 15u) {
+        const bool needs_live_refresh = (g_state.active_tab == GolemOverlayTab::Debug) || TwineControls_IsCapturing(nullptr);
+        const bool recently_active = (g_last_ovl_activity_ms == 0u) ||
+                                     ((tick_ms - g_last_ovl_activity_ms) < 400u) ||
+                                     needs_live_refresh;
+        const uint32_t min_interval_ms = g_ovl_is_software
+                                             ? (recently_active ? 33u : 100u)
+                                             : (recently_active ? 16u : 50u);
+        if (g_last_ovl_render_ms != 0u && (tick_ms - g_last_ovl_render_ms) < min_interval_ms) {
             return 0;
         }
-        s_last_sw_ms = tick_ms;
+        g_last_ovl_render_ms = tick_ms;
     }
 
     unsigned port_flags = 0;
+
+    if (g_kbm_capture_ready && g_kbm_capture_row >= 0 && g_kbm_capture_row < kTwineGameActionCount) {
+        int kbm_act = kTwineGameActions[g_kbm_capture_row].kbm_action;
+        if (kbm_act >= 0 && kbm_act < TWINE_KBM_ACTION_COUNT) {
+            settings->controls.kbm_bindings[kbm_act] = g_kbm_capture_result;
+            port_flags |= 1u;
+        }
+        g_kbm_capture_row = -1;
+        g_kbm_capture_ready = false;
+        TwineControls_SetExternalCaptureActive(false);
+    }
+
+    if (TwineControls_PollCtrlActionCapture(&settings->controls)) {
+        port_flags |= 1u;
+    }
 
     if (TwineControls_GetEffectiveProfile(&settings->controls) == TWINE_PROFILE_CUSTOM) {
         if (TwineControls_PollCapture(&settings->controls)) {
@@ -723,7 +866,72 @@ unsigned TwineOverlay_Render(TwinePortSettings *settings,
                       TwineControls_ProfileDisplayName(prof));
         port_flags |= 1u;
     };
-    g_state.controls.on_begin_bind = [](int row) { TwineControls_BeginCapture(row); };
+    g_state.controls.on_begin_action_bind = [](int row, bool is_controller) {
+        if (row < 0 || row >= kTwineGameActionCount) return;
+        TwineControls_CancelCapture();
+        TwineControls_CancelCtrlActionCapture();
+        g_kbm_capture_row = -1;
+        g_kbm_capture_ready = false;
+        TwineControls_SetExternalCaptureActive(false);
+        const auto &meta = kTwineGameActions[row];
+        if (is_controller) {
+            if (meta.ctrl_action >= 0) {
+                TwineControls_BeginCtrlActionCapture(meta.ctrl_action);
+            }
+        } else {
+            if (meta.kbm_action >= 0) {
+                g_kbm_capture_row = row;
+                g_kbm_capture_ready = false;
+                TwineControls_SetExternalCaptureActive(true);
+            }
+        }
+    };
+    g_state.controls.on_cancel_action_bind = []() {
+        TwineControls_CancelCtrlActionCapture();
+        g_kbm_capture_row = -1;
+        g_kbm_capture_ready = false;
+        TwineControls_SetExternalCaptureActive(false);
+    };
+    g_state.controls.on_clear_action_bind = [settings, &port_flags](int row, bool is_controller) {
+        if (row < 0 || row >= kTwineGameActionCount) return;
+        const auto &meta = kTwineGameActions[row];
+        if (is_controller) {
+            if (meta.ctrl_action >= 0) {
+                int ca = -1;
+                if (TwineControls_IsCapturingCtrlAction(&ca) && ca == meta.ctrl_action) {
+                    TwineControls_CancelCtrlActionCapture();
+                }
+                settings->controls.ctrl_bindings[meta.ctrl_action] = TWINE_PAD_NONE;
+                port_flags |= 1u;
+            }
+        } else {
+            if (meta.kbm_action >= 0) {
+                if (g_kbm_capture_row == row) {
+                    g_kbm_capture_row = -1;
+                    g_kbm_capture_ready = false;
+                    TwineControls_SetExternalCaptureActive(false);
+                }
+                settings->controls.kbm_bindings[meta.kbm_action] = TwineKbmBinding{ TWINE_KBM_NONE, 0 };
+                port_flags |= 1u;
+            }
+        }
+    };
+    g_state.controls.on_reset_action_bindings = [settings, &port_flags]() {
+        TwineControls_CancelCtrlActionCapture();
+        g_kbm_capture_row = -1;
+        g_kbm_capture_ready = false;
+        TwineControls_SetExternalCaptureActive(false);
+        TwineControls_InitDefaultKbmBindings(settings->controls.kbm_bindings);
+        TwineControls_InitDefaultCtrlBindings(settings->controls.ctrl_bindings);
+        port_flags |= 1u;
+    };
+    g_state.controls.on_begin_bind = [](int row) {
+        TwineControls_CancelCtrlActionCapture();
+        g_kbm_capture_row = -1;
+        g_kbm_capture_ready = false;
+        TwineControls_SetExternalCaptureActive(false);
+        TwineControls_BeginCapture(row);
+    };
     g_state.controls.on_cancel_bind = []() { TwineControls_CancelCapture(); };
     g_state.controls.on_clear_bind = [settings, &port_flags](int row) {
         int cap_idx = -1;

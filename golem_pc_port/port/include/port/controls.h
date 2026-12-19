@@ -120,7 +120,9 @@ typedef enum TwineCtrlAction {
     TWINE_CTRL_PREV_GADGET = 9,
     TWINE_CTRL_OBJECTIVES = 10,
     TWINE_CTRL_PAUSE = 11,
-    TWINE_CTRL_ACTION_COUNT = 12
+    TWINE_CTRL_SWAP_WEAPON_GADGET = 12,
+    TWINE_CTRL_PUNCH = 13,
+    TWINE_CTRL_ACTION_COUNT = 14
 } TwineCtrlAction;
 
 typedef enum TwineCtrlInputId {
@@ -142,6 +144,41 @@ typedef enum TwineCtrlInputId {
     TWINE_PAD_DPAD_LEFT = 15,
     TWINE_PAD_DPAD_RIGHT = 16
 } TwineCtrlInputId;
+
+/* Rebindable Keyboard & Mouse actions matching controls.action_bindings[] */
+typedef enum TwineKbmAction {
+    TWINE_KBM_MOVE_FORWARD = 0,
+    TWINE_KBM_MOVE_BACKWARD = 1,
+    TWINE_KBM_STRAFE_LEFT = 2,
+    TWINE_KBM_STRAFE_RIGHT = 3,
+    TWINE_KBM_SHOOT = 4,
+    TWINE_KBM_AIM_ZOOM = 5,
+    TWINE_KBM_JUMP = 6,
+    TWINE_KBM_CROUCH = 7,
+    TWINE_KBM_USE = 8,
+    TWINE_KBM_RELOAD = 9,
+    TWINE_KBM_NEXT_WEAPON = 10,
+    TWINE_KBM_PREV_WEAPON = 11,
+    TWINE_KBM_NEXT_GADGET = 12,
+    TWINE_KBM_PREV_GADGET = 13,
+    TWINE_KBM_SWAP_WEAPON_GADGET = 14,
+    TWINE_KBM_PUNCH = 15,
+    TWINE_KBM_OBJECTIVES = 16,
+    TWINE_KBM_PAUSE = 17,
+    TWINE_KBM_ACTION_COUNT = 18
+} TwineKbmAction;
+
+typedef enum TwineKbmBindType {
+    TWINE_KBM_NONE = 0,
+    TWINE_KBM_KEY = 1,
+    TWINE_KBM_MOUSE_BTN = 2,
+    TWINE_KBM_WHEEL = 3
+} TwineKbmBindType;
+
+typedef struct TwineKbmBinding {
+    uint8_t type;  /* TwineKbmBindType */
+    int16_t code;  /* SDL_Scancode, mouse button 1..5, or wheel dir (+1/-1) */
+} TwineKbmBinding;
 
 typedef struct TwineTwinStickLookState {
     float smooth_x;
@@ -193,6 +230,11 @@ typedef struct TwineModernInputState {
     bool menu_accept_edge;
     bool menu_back_edge;
     bool intro_skip_edge;
+    bool swap_weapon_gadget_edge;
+    bool punch_edge;
+    bool punch_held;
+    bool weapon_cycle_on_dpad_ud;
+    bool gadget_cycle_on_dpad_ud;
     int weapon_cycle_delta;  /* +1 next weapon, -1 previous weapon */
     int gadget_cycle_delta;  /* +1 next gadget, -1 previous gadget */
     int menu_wheel_delta;    /* +1 scroll up, -1 scroll down in menus */
@@ -216,14 +258,19 @@ typedef struct TwineControlConfig {
     bool rumble_enabled;
     TwineCustomBinding custom_bindings[TWINE_KB_COUNT];
     uint8_t ctrl_bindings[TWINE_CTRL_ACTION_COUNT];
+    TwineKbmBinding kbm_bindings[TWINE_KBM_ACTION_COUNT];
 } TwineControlConfig;
 
 void TwineControls_InitDefaultConfig(TwineControlConfig *cfg);
 void TwineControls_InitDefaultCustomBindings(TwineCustomBinding bindings[TWINE_KB_COUNT]);
 void TwineControls_InitDefaultCtrlBindings(uint8_t bindings[TWINE_CTRL_ACTION_COUNT]);
+void TwineControls_InitDefaultKbmBindings(TwineKbmBinding bindings[TWINE_KBM_ACTION_COUNT]);
 const char *TwineControls_GetCtrlActionId(int action);
+const char *TwineControls_GetKbmActionId(int action);
 bool TwineControls_ParseCtrlInputString(const char *str, uint8_t *out_input);
 const char *TwineControls_FormatCtrlInput(uint8_t input);
+bool TwineControls_ParseKbmInputString(const char *str, TwineKbmBinding *out_bind);
+void TwineControls_FormatKbmInput(const TwineKbmBinding *bind, char *buf, int buf_size);
 
 /* Profile & Smart Control Filter helpers */
 TwineControlProfile TwineControls_ParseProfile(const char *profile_name);
@@ -296,6 +343,13 @@ void TwineControls_BeginCapture(int kb_action);
 void TwineControls_CancelCapture(void);
 bool TwineControls_IsCapturing(int *out_kb_action);
 bool TwineControls_PollCapture(TwineControlConfig *cfg);
+
+/* Interactive Modern Controller action capture & external KBM capture flag */
+void TwineControls_BeginCtrlActionCapture(int ctrl_action);
+void TwineControls_CancelCtrlActionCapture(void);
+bool TwineControls_IsCapturingCtrlAction(int *out_ctrl_action);
+bool TwineControls_PollCtrlActionCapture(TwineControlConfig *cfg);
+void TwineControls_SetExternalCaptureActive(bool active);
 
 void TwineControls_SetRumble(int port, float low_freq, float high_freq, uint32_t duration_ms);
 

@@ -229,18 +229,42 @@ static void test_mkb_weapon_and_equipment_inputs(void) {
 
     TwineModernInputState mod;
 
-    /* Scroll wheel always cycles weapons (even if Q is held) */
+    /* Scroll wheel always cycles weapons (even if Q is held); Q rising edge triggers swap_weapon_gadget_edge */
     TwineControls_SetKeyScancode(20, true); /* Q */
+    TwineControls_Poll(&cfg);
     TwineControls_FeedMouseWheel(1);
     TwineControls_ConsumeModernInput(&mod);
     EXPECT_TRUE(mod.weapon_cycle_delta == 1 && mod.gadget_cycle_delta == 0,
                 "Scroll Up sets weapon_cycle_delta=+1 even with Q held");
+    EXPECT_TRUE(mod.swap_weapon_gadget_edge,
+                "Q rising edge sets swap_weapon_gadget_edge");
+
+    TwineControls_ConsumeModernInput(&mod);
+    EXPECT_TRUE(!mod.swap_weapon_gadget_edge,
+                "ConsumeModernInput clears swap_weapon_gadget_edge");
 
     TwineControls_FeedMouseWheel(-1);
     TwineControls_ConsumeModernInput(&mod);
     EXPECT_TRUE(mod.weapon_cycle_delta == -1 && mod.gadget_cycle_delta == 0,
                 "Scroll Down sets weapon_cycle_delta=-1");
     TwineControls_SetKeyScancode(20, false);
+    TwineControls_Poll(&cfg);
+    TwineControls_ConsumeModernInput(&mod);
+
+    /* V triggers dedicated Punch / Quick Melee */
+    TwineControls_SetKeyScancode(25, true); /* V */
+    TwineControls_Poll(&cfg);
+    TwineControls_ConsumeModernInput(&mod);
+    EXPECT_TRUE(mod.punch_edge && mod.punch_held,
+                "V rising edge sets punch_edge and punch_held");
+    TwineControls_ConsumeModernInput(&mod);
+    EXPECT_TRUE(!mod.punch_edge && mod.punch_held,
+                "ConsumeModernInput clears punch_edge while keeping punch_held");
+    TwineControls_SetKeyScancode(25, false);
+    TwineControls_Poll(&cfg);
+    TwineControls_ConsumeModernInput(&mod);
+    EXPECT_TRUE(!mod.punch_held,
+                "Releasing V clears punch_held");
 
     /* Z and X cycle Equipment (gadget_cycle_delta -1 / +1), never weapons */
     TwineControls_SetKeyScancode(29, true); /* Z */
@@ -490,6 +514,19 @@ static void test_modern_twin_stick_controller_mapping(void) {
     TwineControls_ApplyModernXboxToModernState(&xb, &cfg, &mod);
     EXPECT_TRUE(mod.move_x == 0.0f && mod.move_y == 0.0f, "Left Stick inside radial deadzone zeros cleanly");
 
+    EXPECT_TRUE(cfg.ctrl_bindings[TWINE_CTRL_NEXT_WEAPON] == TWINE_PAD_DPAD_RIGHT,
+                "default next_weapon is D-Pad Right");
+    EXPECT_TRUE(cfg.ctrl_bindings[TWINE_CTRL_PREV_WEAPON] == TWINE_PAD_DPAD_LEFT,
+                "default prev_weapon is D-Pad Left");
+    EXPECT_TRUE(cfg.ctrl_bindings[TWINE_CTRL_NEXT_GADGET] == TWINE_PAD_DPAD_UP,
+                "default next_gadget is D-Pad Up");
+    EXPECT_TRUE(cfg.ctrl_bindings[TWINE_CTRL_PREV_GADGET] == TWINE_PAD_DPAD_DOWN,
+                "default prev_gadget is D-Pad Down");
+    EXPECT_TRUE(cfg.ctrl_bindings[TWINE_CTRL_SWAP_WEAPON_GADGET] == TWINE_PAD_Y,
+                "default swap_weapon_gadget is Y");
+    EXPECT_TRUE(cfg.ctrl_bindings[TWINE_CTRL_PUNCH] == TWINE_PAD_R3,
+                "default punch is RS Click (R3)");
+
     memset(&xb, 0, sizeof(xb));
     xb.lx = 0.96f; xb.ly = 0.0f;
     xb.rx = -0.50f; xb.ry = 0.50f;
@@ -500,7 +537,9 @@ static void test_modern_twin_stick_controller_mapping(void) {
     xb.x = true;
     xb.rb = true;
     xb.y = true;
+    xb.r3 = true;
     xb.dpad_right = true;
+    xb.dpad_up = true;
     xb.back_select = true;
     xb.start = true;
     TwineControls_ApplyModernXboxToModernState(&xb, &cfg, &mod);
@@ -511,7 +550,20 @@ static void test_modern_twin_stick_controller_mapping(void) {
     EXPECT_TRUE(mod.use_held && mod.reload_held && mod.pause_held,
                 "Modern X/RB/Start drive use/reload/pause");
     EXPECT_TRUE(mod.objectives_edge && mod.weapon_cycle_delta == 1 && mod.gadget_cycle_delta == 1,
-                "Modern Back/Y/D-Pad Right rising edges trigger objectives/+1 weapon/+1 gadget");
+                "Modern Back/D-Pad Right/D-Pad Up rising edges trigger objectives/+1 weapon/+1 gadget");
+    EXPECT_TRUE(mod.swap_weapon_gadget_edge && mod.punch_edge && mod.punch_held && !mod.weapon_cycle_on_dpad_ud && mod.gadget_cycle_on_dpad_ud,
+                "Modern Y/RS Click trigger swap_weapon_gadget_edge/punch and mark gadget_cycle_on_dpad_ud");
+
+    /* Check D-Pad Left and D-Pad Down rising edges */
+    memset(&xb, 0, sizeof(xb));
+    memset(&mod, 0, sizeof(mod));
+    xb.dpad_left = true;
+    xb.dpad_down = true;
+    TwineControls_ApplyModernXboxToModernState(&xb, &cfg, &mod);
+    EXPECT_TRUE(mod.weapon_cycle_delta == -1 && mod.gadget_cycle_delta == -1,
+                "Modern D-Pad Left/Down rising edges trigger -1 weapon/-1 gadget");
+    EXPECT_TRUE(!mod.swap_weapon_gadget_edge && !mod.punch_edge && !mod.punch_held,
+                "Releasing Y/RS Click clears swap/punch edges and punch_held");
 
     /* Parse & rebind Modern controller action: move Jump to RB and Shoot to LB */
     uint8_t parsed = TWINE_PAD_NONE;
@@ -588,6 +640,81 @@ static void test_twin_stick_aim_curve_and_ads(void) {
                 "ADS applies 0.55x precision multiplier divided by scope zoom");
 }
 
+static void test_kbm_action_bindings_and_rebind(void) {
+    TwineControlConfig cfg;
+    TwineControls_InitDefaultConfig(&cfg);
+    TwineControls_Init();
+
+    EXPECT_TRUE(cfg.kbm_bindings[TWINE_KBM_MOVE_FORWARD].type == TWINE_KBM_KEY &&
+                cfg.kbm_bindings[TWINE_KBM_MOVE_FORWARD].code == 26, "default move_forward is W");
+    EXPECT_TRUE(cfg.kbm_bindings[TWINE_KBM_SHOOT].type == TWINE_KBM_MOUSE_BTN &&
+                cfg.kbm_bindings[TWINE_KBM_SHOOT].code == 1, "default shoot is Mouse Left");
+    EXPECT_TRUE(cfg.kbm_bindings[TWINE_KBM_AIM_ZOOM].type == TWINE_KBM_MOUSE_BTN &&
+                cfg.kbm_bindings[TWINE_KBM_AIM_ZOOM].code == 3, "default aim_zoom is Mouse Right");
+    EXPECT_TRUE(cfg.kbm_bindings[TWINE_KBM_NEXT_WEAPON].type == TWINE_KBM_WHEEL &&
+                cfg.kbm_bindings[TWINE_KBM_NEXT_WEAPON].code == 1, "default next_weapon is Scroll Up");
+    EXPECT_TRUE(cfg.kbm_bindings[TWINE_KBM_PREV_WEAPON].type == TWINE_KBM_WHEEL &&
+                cfg.kbm_bindings[TWINE_KBM_PREV_WEAPON].code == -1, "default prev_weapon is Scroll Down");
+    EXPECT_TRUE(cfg.kbm_bindings[TWINE_KBM_SWAP_WEAPON_GADGET].type == TWINE_KBM_KEY &&
+                cfg.kbm_bindings[TWINE_KBM_SWAP_WEAPON_GADGET].code == 20, "default swap_weapon_gadget is Q");
+    EXPECT_TRUE(cfg.kbm_bindings[TWINE_KBM_PUNCH].type == TWINE_KBM_KEY &&
+                cfg.kbm_bindings[TWINE_KBM_PUNCH].code == 25, "default punch is V");
+
+    /* Parse & format round-trip */
+    const char *samples[] = { "Left Shift", "F5", "Space", "V", "Mouse Left", "Mouse Right", "Mouse Middle", "Mouse 4", "Mouse 5", "Scroll Up", "Scroll Down", "Unbound" };
+    for (size_t i = 0; i < sizeof(samples) / sizeof(samples[0]); i++) {
+        TwineKbmBinding b = { TWINE_KBM_NONE, 0 };
+        char out_buf[64] = {0};
+        EXPECT_TRUE(TwineControls_ParseKbmInputString(samples[i], &b), "ParseKbmInputString succeeds");
+        TwineControls_FormatKbmInput(&b, out_buf, (int)sizeof(out_buf));
+        EXPECT_TRUE(strcmp(out_buf, samples[i]) == 0, "FormatKbmInput round-trips canonically");
+    }
+
+    /* Rebind Punch -> Mouse 4, Swap -> E, and Scroll Up -> Next Gadget */
+    TwineControls_SetActiveInputDevice(TWINE_INPUT_DEVICE_MKB);
+    TwineControls_ParseKbmInputString("Mouse 4", &cfg.kbm_bindings[TWINE_KBM_PUNCH]);
+    TwineControls_ParseKbmInputString("E", &cfg.kbm_bindings[TWINE_KBM_SWAP_WEAPON_GADGET]);
+    TwineControls_ParseKbmInputString("Unbound", &cfg.kbm_bindings[TWINE_KBM_NEXT_WEAPON]);
+    TwineControls_ParseKbmInputString("Scroll Up", &cfg.kbm_bindings[TWINE_KBM_NEXT_GADGET]);
+
+    TwineModernInputState mod;
+    /* Old V/Q no longer trigger Punch/Swap */
+    TwineControls_SetKeyScancode(25, true); /* V */
+    TwineControls_SetKeyScancode(20, true); /* Q */
+    TwineControls_Poll(&cfg);
+    TwineControls_ConsumeModernInput(&mod);
+    EXPECT_TRUE(!mod.punch_edge && !mod.punch_held && !mod.swap_weapon_gadget_edge,
+                "Old V/Q do not trigger rebound Punch/Swap");
+    TwineControls_SetKeyScancode(25, false);
+    TwineControls_SetKeyScancode(20, false);
+
+    /* New Mouse 4 / E trigger Punch / Swap */
+    TwineControls_FeedMouseButton(4, true);
+    TwineControls_SetKeyScancode(8, true); /* E */
+    TwineControls_Poll(&cfg);
+    TwineControls_ConsumeModernInput(&mod);
+    EXPECT_TRUE(mod.punch_edge && mod.punch_held && mod.swap_weapon_gadget_edge,
+                "Rebound Mouse 4 triggers Punch and E triggers Swap");
+    TwineControls_FeedMouseButton(4, false);
+    TwineControls_SetKeyScancode(8, false);
+    TwineControls_Poll(&cfg);
+    TwineControls_ConsumeModernInput(&mod);
+
+    /* Rebound Scroll Up routes to Next Gadget instead of Next Weapon */
+    TwineControls_FeedMouseWheel(1);
+    TwineControls_ConsumeModernInput(&mod);
+    EXPECT_TRUE(mod.gadget_cycle_delta == 1 && mod.weapon_cycle_delta == 0,
+                "Rebound Scroll Up drives gadget_cycle_delta=+1 instead of weapon_cycle_delta");
+
+    /* External capture flag reports active through TwineControls_IsCapturing */
+    EXPECT_TRUE(!TwineControls_IsCapturing(NULL), "No capture active initially");
+    TwineControls_SetExternalCaptureActive(true);
+    EXPECT_TRUE(TwineControls_IsCapturing(NULL), "External KBM capture sets IsCapturing true");
+    TwineControls_SetExternalCaptureActive(false);
+    EXPECT_TRUE(!TwineControls_IsCapturing(NULL), "Clearing external KBM capture resets IsCapturing");
+    TwineControls_Shutdown();
+}
+
 int main(void) {
     test_default_profile_buttons();
     test_swap_z_and_l_toggle();
@@ -602,6 +729,7 @@ int main(void) {
     test_smart_control_filter();
     test_modern_twin_stick_controller_mapping();
     test_twin_stick_aim_curve_and_ads();
+    test_kbm_action_bindings_and_rebind();
 
     if (g_failures == 0) {
         printf("PASS: all 007 TWINE controller profile & toggle tests passed (0 failures).\n");

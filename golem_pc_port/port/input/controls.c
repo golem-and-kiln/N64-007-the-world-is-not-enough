@@ -134,18 +134,20 @@ typedef struct {
 } TwineCtrlActionMeta;
 
 static const TwineCtrlActionMeta kCtrlActionMeta[TWINE_CTRL_ACTION_COUNT] = {
-    { "shoot",       TWINE_PAD_RT },
-    { "aim_zoom",    TWINE_PAD_LT },
-    { "jump",        TWINE_PAD_A },
-    { "crouch",      TWINE_PAD_B },
-    { "use",         TWINE_PAD_X },
-    { "reload",      TWINE_PAD_RB },
-    { "next_weapon", TWINE_PAD_Y },
-    { "prev_weapon", TWINE_PAD_LB },
-    { "next_gadget", TWINE_PAD_DPAD_RIGHT },
-    { "prev_gadget", TWINE_PAD_DPAD_LEFT },
-    { "objectives",  TWINE_PAD_BACK },
-    { "pause",       TWINE_PAD_START }
+    { "shoot",              TWINE_PAD_RT },
+    { "aim_zoom",           TWINE_PAD_LT },
+    { "jump",               TWINE_PAD_A },
+    { "crouch",             TWINE_PAD_B },
+    { "use",                TWINE_PAD_X },
+    { "reload",             TWINE_PAD_RB },
+    { "next_weapon",        TWINE_PAD_DPAD_RIGHT },
+    { "prev_weapon",        TWINE_PAD_DPAD_LEFT },
+    { "next_gadget",        TWINE_PAD_DPAD_UP },
+    { "prev_gadget",        TWINE_PAD_DPAD_DOWN },
+    { "objectives",         TWINE_PAD_BACK },
+    { "pause",              TWINE_PAD_START },
+    { "swap_weapon_gadget", TWINE_PAD_Y },
+    { "punch",              TWINE_PAD_R3 }
 };
 
 void TwineControls_InitDefaultCtrlBindings(uint8_t bindings[TWINE_CTRL_ACTION_COUNT]) {
@@ -238,6 +240,177 @@ const char *TwineControls_FormatCtrlInput(uint8_t input) {
     case TWINE_PAD_NONE:
     default:                   return "Unbound";
     }
+}
+
+typedef struct {
+    const char *id;
+    TwineKbmBinding default_bind;
+} TwineKbmActionMeta;
+
+static const TwineKbmActionMeta kKbmActionMeta[TWINE_KBM_ACTION_COUNT] = {
+    { "move_forward",       { TWINE_KBM_KEY,       26 } }, /* W */
+    { "move_backward",      { TWINE_KBM_KEY,       22 } }, /* S */
+    { "strafe_left",        { TWINE_KBM_KEY,        4 } }, /* A */
+    { "strafe_right",       { TWINE_KBM_KEY,        7 } }, /* D */
+    { "shoot",              { TWINE_KBM_MOUSE_BTN,  1 } }, /* Mouse Left */
+    { "aim_zoom",           { TWINE_KBM_MOUSE_BTN,  3 } }, /* Mouse Right */
+    { "jump",               { TWINE_KBM_KEY,       44 } }, /* Space */
+    { "crouch",             { TWINE_KBM_KEY,        6 } }, /* C */
+    { "use",                { TWINE_KBM_KEY,        9 } }, /* F */
+    { "reload",             { TWINE_KBM_KEY,       21 } }, /* R */
+    { "next_weapon",        { TWINE_KBM_WHEEL,      1 } }, /* Scroll Up */
+    { "prev_weapon",        { TWINE_KBM_WHEEL,     -1 } }, /* Scroll Down */
+    { "next_gadget",        { TWINE_KBM_KEY,       27 } }, /* X */
+    { "prev_gadget",        { TWINE_KBM_KEY,       29 } }, /* Z */
+    { "swap_weapon_gadget", { TWINE_KBM_KEY,       20 } }, /* Q */
+    { "punch",              { TWINE_KBM_KEY,       25 } }, /* V */
+    { "objectives",         { TWINE_KBM_KEY,       43 } }, /* Tab */
+    { "pause",              { TWINE_KBM_KEY,       41 } }  /* Escape */
+};
+
+typedef struct {
+    int16_t scancode;
+    const char *name;
+} TwineScancodeName;
+
+static const TwineScancodeName kScancodeNames[] = {
+    { 4, "A" }, { 5, "B" }, { 6, "C" }, { 7, "D" }, { 8, "E" }, { 9, "F" },
+    { 10, "G" }, { 11, "H" }, { 12, "I" }, { 13, "J" }, { 14, "K" }, { 15, "L" },
+    { 16, "M" }, { 17, "N" }, { 18, "O" }, { 19, "P" }, { 20, "Q" }, { 21, "R" },
+    { 22, "S" }, { 23, "T" }, { 24, "U" }, { 25, "V" }, { 26, "W" }, { 27, "X" },
+    { 28, "Y" }, { 29, "Z" },
+    { 30, "1" }, { 31, "2" }, { 32, "3" }, { 33, "4" }, { 34, "5" },
+    { 35, "6" }, { 36, "7" }, { 37, "8" }, { 38, "9" }, { 39, "0" },
+    { 40, "Enter" }, { 41, "Escape" }, { 42, "Backspace" }, { 43, "Tab" },
+    { 44, "Space" }, { 45, "-" }, { 46, "=" }, { 47, "[" }, { 48, "]" },
+    { 49, "\\" }, { 51, ";" }, { 52, "'" }, { 53, "`" }, { 54, "," },
+    { 55, "." }, { 56, "/" },
+    { 58, "F1" }, { 59, "F2" }, { 60, "F3" }, { 61, "F4" }, { 62, "F5" }, { 63, "F6" },
+    { 64, "F7" }, { 65, "F8" }, { 66, "F9" }, { 67, "F10" }, { 68, "F11" }, { 69, "F12" },
+    { 79, "Right" }, { 80, "Left" }, { 81, "Down" }, { 82, "Up" },
+    { 224, "Left Ctrl" }, { 225, "Left Shift" }, { 226, "Left Alt" },
+    { 228, "Right Ctrl" }, { 229, "Right Shift" }, { 230, "Right Alt" }
+};
+
+void TwineControls_InitDefaultKbmBindings(TwineKbmBinding bindings[TWINE_KBM_ACTION_COUNT]) {
+    if (!bindings) return;
+    for (int i = 0; i < TWINE_KBM_ACTION_COUNT; i++) {
+        bindings[i] = kKbmActionMeta[i].default_bind;
+    }
+}
+
+const char *TwineControls_GetKbmActionId(int action) {
+    if (action < 0 || action >= TWINE_KBM_ACTION_COUNT) return "";
+    return kKbmActionMeta[action].id;
+}
+
+bool TwineControls_ParseKbmInputString(const char *str, TwineKbmBinding *out_bind) {
+    if (!out_bind || !str) return false;
+    while (*str == ' ' || *str == '\t') str++;
+    size_t len = strlen(str);
+    while (len > 0 && (str[len - 1] == ' ' || str[len - 1] == '\t')) len--;
+    if (len == 0 || len >= 48) return false;
+
+    char buf[48];
+    memcpy(buf, str, len);
+    buf[len] = '\0';
+
+    if (stricmp_ascii(buf, "None") == 0 || stricmp_ascii(buf, "Unbound") == 0) {
+        *out_bind = (TwineKbmBinding){ TWINE_KBM_NONE, 0 };
+        return true;
+    }
+    if (stricmp_ascii(buf, "Mouse Left") == 0 || stricmp_ascii(buf, "LMB") == 0) {
+        *out_bind = (TwineKbmBinding){ TWINE_KBM_MOUSE_BTN, 1 };
+        return true;
+    }
+    if (stricmp_ascii(buf, "Mouse Middle") == 0 || stricmp_ascii(buf, "MMB") == 0) {
+        *out_bind = (TwineKbmBinding){ TWINE_KBM_MOUSE_BTN, 2 };
+        return true;
+    }
+    if (stricmp_ascii(buf, "Mouse Right") == 0 || stricmp_ascii(buf, "RMB") == 0) {
+        *out_bind = (TwineKbmBinding){ TWINE_KBM_MOUSE_BTN, 3 };
+        return true;
+    }
+    if (stricmp_ascii(buf, "Mouse 4") == 0 || stricmp_ascii(buf, "Mouse X1") == 0) {
+        *out_bind = (TwineKbmBinding){ TWINE_KBM_MOUSE_BTN, 4 };
+        return true;
+    }
+    if (stricmp_ascii(buf, "Mouse 5") == 0 || stricmp_ascii(buf, "Mouse X2") == 0) {
+        *out_bind = (TwineKbmBinding){ TWINE_KBM_MOUSE_BTN, 5 };
+        return true;
+    }
+    if (stricmp_ascii(buf, "Scroll Up") == 0 || stricmp_ascii(buf, "Wheel Up") == 0) {
+        *out_bind = (TwineKbmBinding){ TWINE_KBM_WHEEL, 1 };
+        return true;
+    }
+    if (stricmp_ascii(buf, "Scroll Down") == 0 || stricmp_ascii(buf, "Wheel Down") == 0) {
+        *out_bind = (TwineKbmBinding){ TWINE_KBM_WHEEL, -1 };
+        return true;
+    }
+    if (stricmp_ascii(buf, "Return") == 0) {
+        *out_bind = (TwineKbmBinding){ TWINE_KBM_KEY, 40 };
+        return true;
+    }
+    if (stricmp_ascii(buf, "Esc") == 0) {
+        *out_bind = (TwineKbmBinding){ TWINE_KBM_KEY, 41 };
+        return true;
+    }
+
+    for (size_t i = 0; i < sizeof(kScancodeNames) / sizeof(kScancodeNames[0]); i++) {
+        if (stricmp_ascii(buf, kScancodeNames[i].name) == 0) {
+            *out_bind = (TwineKbmBinding){ TWINE_KBM_KEY, kScancodeNames[i].scancode };
+            return true;
+        }
+    }
+
+#ifndef TWINE_CONTROLS_NO_SDL
+    SDL_Scancode sc = SDL_GetScancodeFromName(buf);
+    if (sc != SDL_SCANCODE_UNKNOWN) {
+        *out_bind = (TwineKbmBinding){ TWINE_KBM_KEY, (int16_t)sc };
+        return true;
+    }
+#endif
+    return false;
+}
+
+void TwineControls_FormatKbmInput(const TwineKbmBinding *bind, char *buf, int buf_size) {
+    if (!buf || buf_size <= 0) return;
+    if (!bind || bind->type == TWINE_KBM_NONE) {
+        snprintf(buf, (size_t)buf_size, "%s", "Unbound");
+        return;
+    }
+    if (bind->type == TWINE_KBM_MOUSE_BTN) {
+        switch (bind->code) {
+        case 1: snprintf(buf, (size_t)buf_size, "%s", "Mouse Left"); return;
+        case 2: snprintf(buf, (size_t)buf_size, "%s", "Mouse Middle"); return;
+        case 3: snprintf(buf, (size_t)buf_size, "%s", "Mouse Right"); return;
+        case 4: snprintf(buf, (size_t)buf_size, "%s", "Mouse 4"); return;
+        case 5: snprintf(buf, (size_t)buf_size, "%s", "Mouse 5"); return;
+        default: snprintf(buf, (size_t)buf_size, "Mouse %d", (int)bind->code); return;
+        }
+    }
+    if (bind->type == TWINE_KBM_WHEEL) {
+        snprintf(buf, (size_t)buf_size, "%s", (bind->code >= 0) ? "Scroll Up" : "Scroll Down");
+        return;
+    }
+    if (bind->type == TWINE_KBM_KEY) {
+        for (size_t i = 0; i < sizeof(kScancodeNames) / sizeof(kScancodeNames[0]); i++) {
+            if (kScancodeNames[i].scancode == bind->code) {
+                snprintf(buf, (size_t)buf_size, "%s", kScancodeNames[i].name);
+                return;
+            }
+        }
+#ifndef TWINE_CONTROLS_NO_SDL
+        const char *kname = SDL_GetScancodeName((SDL_Scancode)bind->code);
+        if (kname && kname[0]) {
+            snprintf(buf, (size_t)buf_size, "%s", kname);
+            return;
+        }
+#endif
+        snprintf(buf, (size_t)buf_size, "Key #%d", (int)bind->code);
+        return;
+    }
+    snprintf(buf, (size_t)buf_size, "%s", "Unbound");
 }
 
 const char *TwineControls_BindSourceTypeToStr(uint8_t source_type) {
@@ -386,6 +559,7 @@ void TwineControls_InitDefaultConfig(TwineControlConfig *cfg) {
     cfg->rumble_enabled = true;
     TwineControls_InitDefaultCustomBindings(cfg->custom_bindings);
     TwineControls_InitDefaultCtrlBindings(cfg->ctrl_bindings);
+    TwineControls_InitDefaultKbmBindings(cfg->kbm_bindings);
 }
 
 float TwineControls_ComputeEffectiveMouseSens(float base_sensitivity, bool aiming) {
@@ -715,19 +889,24 @@ static TwineXboxInput g_last_xbox[TWINE_MAX_PADS];
 static TwineModernInputState g_modern_state;
 static bool g_kb_state[TWINE_KB_COUNT];
 static uint8_t g_raw_key_down[512];
+static bool g_raw_mouse_btn_down[8];
+static TwineKbmBinding g_active_kbm_bindings[TWINE_KBM_ACTION_COUNT];
 
 /* Previous frame states for edge detection on Player 1 */
-static bool g_prev_key_tab = false;
-static bool g_prev_key_z = false;
-static bool g_prev_key_x = false;
 static bool g_prev_lmb = false;
 static bool g_prev_rmb = false;
+static bool g_prev_kbm_actions[TWINE_KBM_ACTION_COUNT] = {0};
 static bool g_prev_ctrl_actions[TWINE_CTRL_ACTION_COUNT] = {0};
 
 /* Interactive Custom Control capture state */
 static int g_capture_action = -1;
 static float g_capture_gc_baseline[8] = {0};
 static float g_capture_joy_baseline[16] = {0};
+
+/* Interactive Modern Controller action capture & external KBM capture flag */
+static int g_ctrl_capture_action = -1;
+static bool g_ctrl_capture_baseline[TWINE_PAD_DPAD_RIGHT + 1] = {0};
+static bool g_external_capture_active = false;
 
 /* Smart Control Filter state */
 static atomic_int g_active_device = TWINE_INPUT_DEVICE_CONTROLLER;
@@ -777,8 +956,8 @@ static bool is_hotkey_scancode(int scancode) {
 #ifdef TWINE_CONTROLS_NO_SDL
 enum {
     TWINE_SC_A = 4, TWINE_SC_C = 6, TWINE_SC_D = 7,
-    TWINE_SC_F = 9, TWINE_SC_R = 21, TWINE_SC_S = 22,
-    TWINE_SC_W = 26, TWINE_SC_X = 27, TWINE_SC_Z = 29,
+    TWINE_SC_F = 9, TWINE_SC_Q = 20, TWINE_SC_R = 21, TWINE_SC_S = 22,
+    TWINE_SC_V = 25, TWINE_SC_W = 26, TWINE_SC_X = 27, TWINE_SC_Z = 29,
     TWINE_SC_RETURN = 40, TWINE_SC_ESCAPE = 41, TWINE_SC_TAB = 43, TWINE_SC_SPACE = 44,
     TWINE_SC_RIGHT = 79, TWINE_SC_LEFT = 80, TWINE_SC_DOWN = 81, TWINE_SC_UP = 82
 };
@@ -787,8 +966,10 @@ enum {
 #define TWINE_SC_C SDL_SCANCODE_C
 #define TWINE_SC_D SDL_SCANCODE_D
 #define TWINE_SC_F SDL_SCANCODE_F
+#define TWINE_SC_Q SDL_SCANCODE_Q
 #define TWINE_SC_R SDL_SCANCODE_R
 #define TWINE_SC_S SDL_SCANCODE_S
+#define TWINE_SC_V SDL_SCANCODE_V
 #define TWINE_SC_W SDL_SCANCODE_W
 #define TWINE_SC_X SDL_SCANCODE_X
 #define TWINE_SC_Z SDL_SCANCODE_Z
@@ -1080,13 +1261,19 @@ void TwineControls_Init(void) {
     memset(g_last_xbox, 0, sizeof(g_last_xbox));
     memset(g_kb_state, 0, sizeof(g_kb_state));
     memset(g_raw_key_down, 0, sizeof(g_raw_key_down));
+    memset(g_raw_mouse_btn_down, 0, sizeof(g_raw_mouse_btn_down));
+    TwineControls_InitDefaultKbmBindings(g_active_kbm_bindings);
     lock_modern();
     memset(&g_modern_state, 0, sizeof(g_modern_state));
     g_modern_state.mouse_norm_x = 0.5f;
     g_modern_state.mouse_norm_y = 0.5f;
     unlock_modern();
+    memset(g_prev_kbm_actions, 0, sizeof(g_prev_kbm_actions));
     memset(g_prev_ctrl_actions, 0, sizeof(g_prev_ctrl_actions));
     g_capture_action = -1;
+    g_ctrl_capture_action = -1;
+    memset(g_ctrl_capture_baseline, 0, sizeof(g_ctrl_capture_baseline));
+    g_external_capture_active = false;
 #ifndef TWINE_CONTROLS_NO_SDL
     g_chord_state = TWINE_QM_CHORD_IDLE;
     g_chord_tap_btn = 0;
@@ -1311,6 +1498,9 @@ void TwineControls_FeedMouseButton(int button, bool pressed) {
         TwineControls_NoteMkbActivity();
     }
     lock_modern();
+    if (button >= 1 && button < 8) {
+        g_raw_mouse_btn_down[button] = pressed;
+    }
     if (button == 1) {
         g_modern_state.mouse_lmb_held = pressed;
         if (pressed && !g_prev_lmb) {
@@ -1333,7 +1523,34 @@ void TwineControls_FeedMouseWheel(int wheel_y) {
     int dir = (wheel_y > 0) ? 1 : -1;
     lock_modern();
     g_modern_state.menu_wheel_delta += dir;
-    g_modern_state.weapon_cycle_delta += dir;
+    if (g_active_kbm_bindings[TWINE_KBM_NEXT_WEAPON].type == TWINE_KBM_WHEEL &&
+        g_active_kbm_bindings[TWINE_KBM_NEXT_WEAPON].code == dir) {
+        g_modern_state.weapon_cycle_delta += 1;
+    }
+    if (g_active_kbm_bindings[TWINE_KBM_PREV_WEAPON].type == TWINE_KBM_WHEEL &&
+        g_active_kbm_bindings[TWINE_KBM_PREV_WEAPON].code == dir) {
+        g_modern_state.weapon_cycle_delta -= 1;
+    }
+    if (g_active_kbm_bindings[TWINE_KBM_NEXT_GADGET].type == TWINE_KBM_WHEEL &&
+        g_active_kbm_bindings[TWINE_KBM_NEXT_GADGET].code == dir) {
+        g_modern_state.gadget_cycle_delta += 1;
+    }
+    if (g_active_kbm_bindings[TWINE_KBM_PREV_GADGET].type == TWINE_KBM_WHEEL &&
+        g_active_kbm_bindings[TWINE_KBM_PREV_GADGET].code == dir) {
+        g_modern_state.gadget_cycle_delta -= 1;
+    }
+    if (g_active_kbm_bindings[TWINE_KBM_SWAP_WEAPON_GADGET].type == TWINE_KBM_WHEEL &&
+        g_active_kbm_bindings[TWINE_KBM_SWAP_WEAPON_GADGET].code == dir) {
+        g_modern_state.swap_weapon_gadget_edge = true;
+    }
+    if (g_active_kbm_bindings[TWINE_KBM_PUNCH].type == TWINE_KBM_WHEEL &&
+        g_active_kbm_bindings[TWINE_KBM_PUNCH].code == dir) {
+        g_modern_state.punch_edge = true;
+    }
+    if (g_active_kbm_bindings[TWINE_KBM_OBJECTIVES].type == TWINE_KBM_WHEEL &&
+        g_active_kbm_bindings[TWINE_KBM_OBJECTIVES].code == dir) {
+        g_modern_state.objectives_edge = true;
+    }
     unlock_modern();
 }
 
@@ -1364,7 +1581,11 @@ void TwineControls_CancelCapture(void) {
 
 bool TwineControls_IsCapturing(int *out_kb_action) {
     if (out_kb_action) *out_kb_action = g_capture_action;
-    return g_capture_action >= 0;
+    return g_capture_action >= 0 || g_ctrl_capture_action >= 0 || g_external_capture_active;
+}
+
+void TwineControls_SetExternalCaptureActive(bool active) {
+    g_external_capture_active = active;
 }
 
 bool TwineControls_PollCapture(TwineControlConfig *cfg) {
@@ -1465,6 +1686,80 @@ static bool is_pad_input_down(const TwineXboxInput *xb, uint8_t input_id, float 
     }
 }
 
+static bool sample_port0_xbox_for_capture(TwineXboxInput *out) {
+    memset(out, 0, sizeof(*out));
+#ifndef TWINE_CONTROLS_NO_SDL
+    if (g_controllers[0] && SDL_GameControllerGetAttached(g_controllers[0])) {
+        SDL_GameController *gc = g_controllers[0];
+        out->a = SDL_GameControllerGetButton(gc, SDL_CONTROLLER_BUTTON_A) != 0;
+        out->b = SDL_GameControllerGetButton(gc, SDL_CONTROLLER_BUTTON_B) != 0;
+        out->x = SDL_GameControllerGetButton(gc, SDL_CONTROLLER_BUTTON_X) != 0;
+        out->y = SDL_GameControllerGetButton(gc, SDL_CONTROLLER_BUTTON_Y) != 0;
+        out->lb = SDL_GameControllerGetButton(gc, SDL_CONTROLLER_BUTTON_LEFTSHOULDER) != 0;
+        out->rb = SDL_GameControllerGetButton(gc, SDL_CONTROLLER_BUTTON_RIGHTSHOULDER) != 0;
+        out->back_select = SDL_GameControllerGetButton(gc, SDL_CONTROLLER_BUTTON_BACK) != 0;
+        out->start = SDL_GameControllerGetButton(gc, SDL_CONTROLLER_BUTTON_START) != 0;
+        out->l3 = SDL_GameControllerGetButton(gc, SDL_CONTROLLER_BUTTON_LEFTSTICK) != 0;
+        out->r3 = SDL_GameControllerGetButton(gc, SDL_CONTROLLER_BUTTON_RIGHTSTICK) != 0;
+        out->dpad_up = SDL_GameControllerGetButton(gc, SDL_CONTROLLER_BUTTON_DPAD_UP) != 0;
+        out->dpad_down = SDL_GameControllerGetButton(gc, SDL_CONTROLLER_BUTTON_DPAD_DOWN) != 0;
+        out->dpad_left = SDL_GameControllerGetButton(gc, SDL_CONTROLLER_BUTTON_DPAD_LEFT) != 0;
+        out->dpad_right = SDL_GameControllerGetButton(gc, SDL_CONTROLLER_BUTTON_DPAD_RIGHT) != 0;
+        out->lt = (float)SDL_GameControllerGetAxis(gc, SDL_CONTROLLER_AXIS_TRIGGERLEFT) / 32767.0f;
+        out->rt = (float)SDL_GameControllerGetAxis(gc, SDL_CONTROLLER_AXIS_TRIGGERRIGHT) / 32767.0f;
+        return true;
+    }
+    if (g_raw_joysticks[0] && SDL_JoystickGetAttached(g_raw_joysticks[0])) {
+        twine_read_raw_joystick_to_xbox(g_raw_joysticks[0], out);
+        return true;
+    }
+#endif
+    *out = g_last_xbox[0];
+    return false;
+}
+
+void TwineControls_BeginCtrlActionCapture(int ctrl_action) {
+    if (ctrl_action < 0 || ctrl_action >= TWINE_CTRL_ACTION_COUNT) return;
+    g_ctrl_capture_action = ctrl_action;
+    TwineXboxInput xb;
+    sample_port0_xbox_for_capture(&xb);
+    for (int id = TWINE_PAD_A; id <= TWINE_PAD_DPAD_RIGHT; id++) {
+        g_ctrl_capture_baseline[id] = is_pad_input_down(&xb, (uint8_t)id, 0.45f);
+    }
+}
+
+void TwineControls_CancelCtrlActionCapture(void) {
+    g_ctrl_capture_action = -1;
+}
+
+bool TwineControls_IsCapturingCtrlAction(int *out_ctrl_action) {
+    if (out_ctrl_action) *out_ctrl_action = g_ctrl_capture_action;
+    return g_ctrl_capture_action >= 0;
+}
+
+bool TwineControls_PollCtrlActionCapture(TwineControlConfig *cfg) {
+    if (!cfg || g_ctrl_capture_action < 0 || g_ctrl_capture_action >= TWINE_CTRL_ACTION_COUNT) {
+        return false;
+    }
+    if (g_raw_key_down[TWINE_SC_ESCAPE]) {
+        g_ctrl_capture_action = -1;
+        return false;
+    }
+    TwineXboxInput xb;
+    sample_port0_xbox_for_capture(&xb);
+    for (int id = TWINE_PAD_A; id <= TWINE_PAD_DPAD_RIGHT; id++) {
+        bool down = is_pad_input_down(&xb, (uint8_t)id, 0.45f);
+        if (!down) {
+            g_ctrl_capture_baseline[id] = false;
+        } else if (!g_ctrl_capture_baseline[id]) {
+            cfg->ctrl_bindings[g_ctrl_capture_action] = (uint8_t)id;
+            g_ctrl_capture_action = -1;
+            return true;
+        }
+    }
+    return false;
+}
+
 void TwineControls_ApplyModernXboxToModernState(const TwineXboxInput *xb,
                                                 const TwineControlConfig *cfg,
                                                 TwineModernInputState *inout_state) {
@@ -1506,8 +1801,19 @@ void TwineControls_ApplyModernXboxToModernState(const TwineXboxInput *xb,
     inout_state->use_held = act_down[TWINE_CTRL_USE];
     inout_state->reload_held = act_down[TWINE_CTRL_RELOAD];
     inout_state->pause_held = act_down[TWINE_CTRL_PAUSE];
+    inout_state->punch_held = act_down[TWINE_CTRL_PUNCH];
     inout_state->zoom_in_held = xb->dpad_up;
     inout_state->zoom_out_held = xb->dpad_down;
+    inout_state->weapon_cycle_on_dpad_ud =
+        (binds[TWINE_CTRL_NEXT_WEAPON] == TWINE_PAD_DPAD_UP ||
+         binds[TWINE_CTRL_NEXT_WEAPON] == TWINE_PAD_DPAD_DOWN ||
+         binds[TWINE_CTRL_PREV_WEAPON] == TWINE_PAD_DPAD_UP ||
+         binds[TWINE_CTRL_PREV_WEAPON] == TWINE_PAD_DPAD_DOWN);
+    inout_state->gadget_cycle_on_dpad_ud =
+        (binds[TWINE_CTRL_NEXT_GADGET] == TWINE_PAD_DPAD_UP ||
+         binds[TWINE_CTRL_NEXT_GADGET] == TWINE_PAD_DPAD_DOWN ||
+         binds[TWINE_CTRL_PREV_GADGET] == TWINE_PAD_DPAD_UP ||
+         binds[TWINE_CTRL_PREV_GADGET] == TWINE_PAD_DPAD_DOWN);
 
     if (act_down[TWINE_CTRL_OBJECTIVES] && !g_prev_ctrl_actions[TWINE_CTRL_OBJECTIVES]) {
         inout_state->objectives_edge = true;
@@ -1523,6 +1829,12 @@ void TwineControls_ApplyModernXboxToModernState(const TwineXboxInput *xb,
     }
     if (act_down[TWINE_CTRL_PREV_GADGET] && !g_prev_ctrl_actions[TWINE_CTRL_PREV_GADGET]) {
         inout_state->gadget_cycle_delta -= 1;
+    }
+    if (act_down[TWINE_CTRL_SWAP_WEAPON_GADGET] && !g_prev_ctrl_actions[TWINE_CTRL_SWAP_WEAPON_GADGET]) {
+        inout_state->swap_weapon_gadget_edge = true;
+    }
+    if (act_down[TWINE_CTRL_PUNCH] && !g_prev_ctrl_actions[TWINE_CTRL_PUNCH]) {
+        inout_state->punch_edge = true;
     }
 
     for (int i = 0; i < TWINE_CTRL_ACTION_COUNT; i++) {
@@ -1727,8 +2039,34 @@ void TwineControls_Poll(const TwineControlConfig *cfg) {
                 if (g_pad_state[0].stick_y == 0) g_pad_state[0].stick_y = kb_pad.stick_y;
             }
         } else if (prof == TWINE_PROFILE_MKB && p == 0) {
-            float mx = (g_raw_key_down[TWINE_SC_D] ? 1.0f : 0.0f) - (g_raw_key_down[TWINE_SC_A] ? 1.0f : 0.0f);
-            float my = (g_raw_key_down[TWINE_SC_W] ? 1.0f : 0.0f) - (g_raw_key_down[TWINE_SC_S] ? 1.0f : 0.0f);
+            TwineKbmBinding default_kbm[TWINE_KBM_ACTION_COUNT];
+            const TwineKbmBinding *kb = cfg->kbm_bindings;
+            bool any_kbm_bound = false;
+            for (int i = 0; i < TWINE_KBM_ACTION_COUNT; i++) {
+                if (kb[i].type != TWINE_KBM_NONE) {
+                    any_kbm_bound = true;
+                    break;
+                }
+            }
+            if (!any_kbm_bound) {
+                TwineControls_InitDefaultKbmBindings(default_kbm);
+                kb = default_kbm;
+            }
+            memcpy(g_active_kbm_bindings, kb, sizeof(g_active_kbm_bindings));
+
+            bool kbm_down[TWINE_KBM_ACTION_COUNT];
+            for (int i = 0; i < TWINE_KBM_ACTION_COUNT; i++) {
+                if (kb[i].type == TWINE_KBM_KEY && kb[i].code >= 0 && kb[i].code < 512) {
+                    kbm_down[i] = (g_raw_key_down[kb[i].code] != 0);
+                } else if (kb[i].type == TWINE_KBM_MOUSE_BTN && kb[i].code >= 1 && kb[i].code < 8) {
+                    kbm_down[i] = g_raw_mouse_btn_down[kb[i].code];
+                } else {
+                    kbm_down[i] = false;
+                }
+            }
+
+            float mx = (kbm_down[TWINE_KBM_STRAFE_RIGHT] ? 1.0f : 0.0f) - (kbm_down[TWINE_KBM_STRAFE_LEFT] ? 1.0f : 0.0f);
+            float my = (kbm_down[TWINE_KBM_MOVE_FORWARD] ? 1.0f : 0.0f) - (kbm_down[TWINE_KBM_MOVE_BACKWARD] ? 1.0f : 0.0f);
             float len = sqrtf(mx * mx + my * my);
             if (len > 1.0f) {
                 mx /= len;
@@ -1743,7 +2081,7 @@ void TwineControls_Poll(const TwineControlConfig *cfg) {
             if (g_raw_key_down[TWINE_SC_LEFT])   mkb_pad.buttons |= TWINE_N64_DPAD_LEFT;
             if (g_raw_key_down[TWINE_SC_RIGHT])  mkb_pad.buttons |= TWINE_N64_DPAD_RIGHT;
             if (g_raw_key_down[TWINE_SC_RETURN]) mkb_pad.buttons |= TWINE_N64_A | TWINE_N64_START;
-            if (g_raw_key_down[TWINE_SC_ESCAPE]) mkb_pad.buttons |= TWINE_N64_START;
+            if (kbm_down[TWINE_KBM_PAUSE] || g_raw_key_down[TWINE_SC_ESCAPE]) mkb_pad.buttons |= TWINE_N64_START;
             g_pad_state[0] = mkb_pad;
 
             lock_modern();
@@ -1751,26 +2089,41 @@ void TwineControls_Poll(const TwineControlConfig *cfg) {
             g_modern_state.move_y = my;
             g_modern_state.right_stick_x = 0.0f;
             g_modern_state.right_stick_y = 0.0f;
-            g_modern_state.fire_held = g_modern_state.mouse_lmb_held;
-            g_modern_state.aim_held = g_modern_state.mouse_rmb_held;
-            g_modern_state.jump_held = (g_raw_key_down[TWINE_SC_SPACE] != 0);
-            g_modern_state.crouch_held = (g_raw_key_down[TWINE_SC_C] != 0);
-            g_modern_state.use_held = (g_raw_key_down[TWINE_SC_F] != 0);
-            g_modern_state.reload_held = (g_raw_key_down[TWINE_SC_R] != 0);
-            g_modern_state.pause_held = (g_raw_key_down[TWINE_SC_ESCAPE] != 0);
+            g_modern_state.fire_held = kbm_down[TWINE_KBM_SHOOT];
+            g_modern_state.aim_held = kbm_down[TWINE_KBM_AIM_ZOOM];
+            g_modern_state.jump_held = kbm_down[TWINE_KBM_JUMP];
+            g_modern_state.crouch_held = kbm_down[TWINE_KBM_CROUCH];
+            g_modern_state.use_held = kbm_down[TWINE_KBM_USE];
+            g_modern_state.reload_held = kbm_down[TWINE_KBM_RELOAD];
+            g_modern_state.pause_held = kbm_down[TWINE_KBM_PAUSE];
+            g_modern_state.punch_held = kbm_down[TWINE_KBM_PUNCH];
             g_modern_state.zoom_in_held = (g_raw_key_down[TWINE_SC_UP] != 0);
             g_modern_state.zoom_out_held = (g_raw_key_down[TWINE_SC_DOWN] != 0);
+            g_modern_state.weapon_cycle_on_dpad_ud = false;
 
-            bool key_tab = (g_raw_key_down[TWINE_SC_TAB] != 0);
-            bool key_z = (g_raw_key_down[TWINE_SC_Z] != 0);
-            bool key_x = (g_raw_key_down[TWINE_SC_X] != 0);
-            if (key_tab && !g_prev_key_tab) g_modern_state.objectives_edge = true;
-            if (key_z && !g_prev_key_z)     g_modern_state.gadget_cycle_delta -= 1;
-            if (key_x && !g_prev_key_x)     g_modern_state.gadget_cycle_delta += 1;
+            if (kbm_down[TWINE_KBM_OBJECTIVES] && !g_prev_kbm_actions[TWINE_KBM_OBJECTIVES]) {
+                g_modern_state.objectives_edge = true;
+            }
+            if (kbm_down[TWINE_KBM_NEXT_WEAPON] && !g_prev_kbm_actions[TWINE_KBM_NEXT_WEAPON]) {
+                g_modern_state.weapon_cycle_delta += 1;
+            }
+            if (kbm_down[TWINE_KBM_PREV_WEAPON] && !g_prev_kbm_actions[TWINE_KBM_PREV_WEAPON]) {
+                g_modern_state.weapon_cycle_delta -= 1;
+            }
+            if (kbm_down[TWINE_KBM_NEXT_GADGET] && !g_prev_kbm_actions[TWINE_KBM_NEXT_GADGET]) {
+                g_modern_state.gadget_cycle_delta += 1;
+            }
+            if (kbm_down[TWINE_KBM_PREV_GADGET] && !g_prev_kbm_actions[TWINE_KBM_PREV_GADGET]) {
+                g_modern_state.gadget_cycle_delta -= 1;
+            }
+            if (kbm_down[TWINE_KBM_SWAP_WEAPON_GADGET] && !g_prev_kbm_actions[TWINE_KBM_SWAP_WEAPON_GADGET]) {
+                g_modern_state.swap_weapon_gadget_edge = true;
+            }
+            if (kbm_down[TWINE_KBM_PUNCH] && !g_prev_kbm_actions[TWINE_KBM_PUNCH]) {
+                g_modern_state.punch_edge = true;
+            }
             unlock_modern();
-            g_prev_key_tab = key_tab;
-            g_prev_key_z = key_z;
-            g_prev_key_x = key_x;
+            memcpy(g_prev_kbm_actions, kbm_down, sizeof(g_prev_kbm_actions));
             memset(g_prev_ctrl_actions, 0, sizeof(g_prev_ctrl_actions));
         } else if (prof == TWINE_PROFILE_MODERN && p == 0) {
             TwineControlConfig modern_cfg = *cfg;
@@ -1781,6 +2134,7 @@ void TwineControls_Poll(const TwineControlConfig *cfg) {
             lock_modern();
             TwineControls_ApplyModernXboxToModernState(&xb, &modern_cfg, &g_modern_state);
             unlock_modern();
+            memset(g_prev_kbm_actions, 0, sizeof(g_prev_kbm_actions));
         } else {
             TwineControlConfig map_cfg = *cfg;
             if (prof == TWINE_PROFILE_CLASSIC) {
@@ -1793,6 +2147,7 @@ void TwineControls_Poll(const TwineControlConfig *cfg) {
                 g_modern_state.right_stick_x = 0.0f;
                 g_modern_state.right_stick_y = 0.0f;
                 unlock_modern();
+                memset(g_prev_kbm_actions, 0, sizeof(g_prev_kbm_actions));
                 memset(g_prev_ctrl_actions, 0, sizeof(g_prev_ctrl_actions));
             }
         }
@@ -1835,6 +2190,8 @@ void TwineControls_ConsumeModernInput(TwineModernInputState *out) {
     g_modern_state.menu_accept_edge = false;
     g_modern_state.menu_back_edge = false;
     g_modern_state.intro_skip_edge = false;
+    g_modern_state.swap_weapon_gadget_edge = false;
+    g_modern_state.punch_edge = false;
     g_modern_state.weapon_cycle_delta = 0;
     g_modern_state.gadget_cycle_delta = 0;
     g_modern_state.menu_wheel_delta = 0;

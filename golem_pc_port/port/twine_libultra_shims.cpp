@@ -51,7 +51,10 @@ static bool g_suppress_aim_until_release = false;
 
 static bool g_pending_objectives_open = false;
 static int g_pending_gadget_delta = 0;
+static int g_pending_swap_weapon_gadget = 0;
+static int g_pending_punch = 0;
 static int8_t g_last_gadget_id = 0x28;
+static TwineQuickPunchState g_quick_punch = {};
 static bool g_mkb_use_active = false;
 static bool g_mkb_reload_active = false;
 static bool g_mkb_auto_level_overridden = false;
@@ -732,6 +735,9 @@ void twine_hook_post_input_actions(uint8_t* rdram, recomp_context* ctx) {
     if (!is_modern_fps_profile(prof)) {
         g_pending_objectives_open = false;
         g_pending_gadget_delta = 0;
+        g_pending_swap_weapon_gadget = 0;
+        g_pending_punch = 0;
+        g_quick_punch = {};
         g_mkb_use_active = false;
         g_mkb_reload_active = false;
         g_twin_stick_look = {};
@@ -772,6 +778,9 @@ void twine_hook_post_input_actions(uint8_t* rdram, recomp_context* ctx) {
     }
 
     if (!in_fps) {
+        g_pending_swap_weapon_gadget = 0;
+        g_pending_punch = 0;
+        g_quick_punch = {};
         g_mkb_use_active = false;
         g_mkb_reload_active = false;
         g_twin_stick_look = {};
@@ -819,10 +828,47 @@ void twine_hook_post_input_actions(uint8_t* rdram, recomp_context* ctx) {
         clear_stat_slot(rdram, 0x15);
     }
 
-    if (g_frame_modern.weapon_cycle_delta > 0) {
+    bool allow_manual_scope_zoom = false;
+    int8_t cur_wpn_id = -1;
+    uint32_t p0 = static_cast<uint32_t>(MEM_W(static_cast<int32_t>(0x8010A500u), 0));
+    if (is_valid_rdram_va(p0)) {
+        uint32_t p0_rig = static_cast<uint32_t>(MEM_W(static_cast<int32_t>(p0 + 0x68u), 0));
+        if (is_valid_rdram_va(p0_rig)) {
+            cur_wpn_id = static_cast<int8_t>(MEM_B(static_cast<int32_t>(p0_rig + 0x0Eu), 0));
+            if (cur_wpn_id >= 1 && cur_wpn_id < 0x3B) {
+                float vanilla_max_zoom = read_rdram_f32(rdram, static_cast<int32_t>(0x800C470Cu + static_cast<uint32_t>(cur_wpn_id) * 0xE8u));
+                allow_manual_scope_zoom = (vanilla_max_zoom > 1.05f);
+            }
+        }
+    }
+
+    bool dpad_scope_zoom_active = (prof == TWINE_PROFILE_MODERN) && allow_manual_scope_zoom && g_frame_modern.aim_held;
+    bool suppress_dpad_weapon_cycle = dpad_scope_zoom_active && g_frame_modern.weapon_cycle_on_dpad_ud;
+    bool suppress_dpad_gadget_cycle = dpad_scope_zoom_active && g_frame_modern.gadget_cycle_on_dpad_ud;
+    bool scope_zoom_allowed = (prof == TWINE_PROFILE_MODERN) ? dpad_scope_zoom_active : allow_manual_scope_zoom;
+
+    if (g_frame_modern.punch_edge) {
+        g_pending_punch = 1;
+    }
+
+    bool inject_punch_fire_edge = false;
+    if (g_quick_punch.phase == 1) {
+        set_stat_slot_digital(rdram, 0x0E, true, true);
+        clear_stat_slot(rdram, 0x18);
+        clear_stat_slot(rdram, 0x12);
+        g_mkb_use_active = false;
+        g_mkb_reload_active = false;
+        inject_punch_fire_edge = true;
+        g_quick_punch.phase = 2;
+    } else if (g_quick_punch.phase == 0 && cur_wpn_id == 0 && (g_frame_modern.punch_held || g_frame_modern.punch_edge)) {
+        set_stat_slot_digital(rdram, 0x0E, true, g_frame_modern.punch_edge);
+        g_pending_punch = 0;
+    }
+
+    if (!inject_punch_fire_edge && !suppress_dpad_weapon_cycle && g_frame_modern.weapon_cycle_delta > 0) {
         set_stat_slot_digital(rdram, 0x14, true, true);
         clear_stat_slot(rdram, 0x13);
-    } else if (g_frame_modern.weapon_cycle_delta < 0) {
+    } else if (!inject_punch_fire_edge && !suppress_dpad_weapon_cycle && g_frame_modern.weapon_cycle_delta < 0) {
         set_stat_slot_digital(rdram, 0x13, true, true);
         clear_stat_slot(rdram, 0x14);
     } else {
@@ -832,32 +878,23 @@ void twine_hook_post_input_actions(uint8_t* rdram, recomp_context* ctx) {
 
     clear_stat_slot(rdram, 0x0F);
     if (TwineMods_IsDedicatedEquipmentCycleActive()) {
-        if (g_frame_modern.gadget_cycle_delta > 0) {
+        if (!suppress_dpad_gadget_cycle && g_frame_modern.gadget_cycle_delta > 0) {
             g_pending_gadget_delta = 1;
-        } else if (g_frame_modern.gadget_cycle_delta < 0) {
+        } else if (!suppress_dpad_gadget_cycle && g_frame_modern.gadget_cycle_delta < 0) {
             g_pending_gadget_delta = -1;
         }
     } else {
         g_pending_gadget_delta = 0;
     }
 
-    bool allow_manual_scope_zoom = false;
-    uint32_t p0 = static_cast<uint32_t>(MEM_W(static_cast<int32_t>(0x8010A500u), 0));
-    if (is_valid_rdram_va(p0)) {
-        uint32_t p0_rig = static_cast<uint32_t>(MEM_W(static_cast<int32_t>(p0 + 0x68u), 0));
-        if (is_valid_rdram_va(p0_rig)) {
-            int8_t wpn_id = static_cast<int8_t>(MEM_B(static_cast<int32_t>(p0_rig + 0x0Eu), 0));
-            if (wpn_id >= 1 && wpn_id < 0x3B) {
-                float vanilla_max_zoom = read_rdram_f32(rdram, static_cast<int32_t>(0x800C470Cu + static_cast<uint32_t>(wpn_id) * 0xE8u));
-                allow_manual_scope_zoom = (vanilla_max_zoom > 1.05f);
-            }
-        }
+    if (g_frame_modern.swap_weapon_gadget_edge) {
+        g_pending_swap_weapon_gadget = 1;
     }
 
-    if (allow_manual_scope_zoom && g_frame_modern.zoom_out_held && !g_frame_modern.zoom_in_held) {
+    if (!inject_punch_fire_edge && scope_zoom_allowed && g_frame_modern.zoom_out_held && !g_frame_modern.zoom_in_held) {
         set_stat_slot_digital(rdram, 0x19, true, false);
         clear_stat_slot(rdram, 0x1A);
-    } else if (allow_manual_scope_zoom && g_frame_modern.zoom_in_held && !g_frame_modern.zoom_out_held) {
+    } else if (!inject_punch_fire_edge && scope_zoom_allowed && g_frame_modern.zoom_in_held && !g_frame_modern.zoom_out_held) {
         clear_stat_slot(rdram, 0x19);
         set_stat_slot_digital(rdram, 0x1A, true, false);
         MEM_B(kStatsBase + 0x0C + 0x1A * 2, 0) =
@@ -1431,14 +1468,31 @@ void twine_hook_modern_player_camera(uint8_t* rdram, recomp_context* ctx) {
 
     int prof = g_control_profile.load(std::memory_order_relaxed);
     if (!is_modern_fps_profile(prof)) {
+        g_pending_swap_weapon_gadget = 0;
+        g_pending_punch = 0;
+        g_quick_punch = {};
         g_twin_stick_look = {};
         g_cam_tick_valid = false;
         return;
     }
 
     int8_t pend_wpn = static_cast<int8_t>(MEM_B(static_cast<int32_t>(rig + 0x0Fu), 0));
-    twine_mod_handle_equipment_cycle(
-        rdram, ctx, actor, rig, state, cur_wpn, pend_wpn, &g_pending_gadget_delta, &g_last_gadget_id);
+    int manual_switch_req = (g_frame_modern.weapon_cycle_delta != 0 ||
+                             g_pending_gadget_delta != 0 ||
+                             g_pending_swap_weapon_gadget != 0) ? 1 : 0;
+    twine_mod_handle_quick_punch(
+        rdram, ctx, actor, rig, state, cur_wpn, pend_wpn, &g_pending_punch, manual_switch_req, &g_quick_punch);
+
+    if (g_quick_punch.phase == 0) {
+        cur_wpn = static_cast<int8_t>(MEM_B(static_cast<int32_t>(rig + 0x0Eu), 0));
+        pend_wpn = static_cast<int8_t>(MEM_B(static_cast<int32_t>(rig + 0x0Fu), 0));
+        twine_mod_handle_equipment_cycle(
+            rdram, ctx, actor, rig, state, cur_wpn, pend_wpn, &g_pending_gadget_delta, &g_last_gadget_id);
+        cur_wpn = static_cast<int8_t>(MEM_B(static_cast<int32_t>(rig + 0x0Eu), 0));
+        pend_wpn = static_cast<int8_t>(MEM_B(static_cast<int32_t>(rig + 0x0Fu), 0));
+        twine_mod_handle_weapon_equipment_swap(
+            rdram, ctx, actor, rig, state, cur_wpn, pend_wpn, &g_pending_swap_weapon_gadget, &g_last_gadget_id);
+    }
 
     /* Preserve each weapon's native aim/scope zoom while keeping crosshair centered under direct mouse or twin-stick look */
     write_rdram_f32(rdram, static_cast<int32_t>(state + 0x1Cu), 0.0f); /* aim_stick_x */
@@ -1527,7 +1581,7 @@ void twine_hook_split_use_interact(uint8_t* rdram, recomp_context* ctx) {
 void twine_hook_split_use_reload(uint8_t* rdram, recomp_context* ctx) {
     (void)rdram;
     if (!ctx) return;
-    if (!is_modern_fps_profile(g_control_profile.load(std::memory_order_relaxed))) return;
+    if (g_control_profile.load(std::memory_order_relaxed) != TWINE_PROFILE_MOUSE_KEYBOARD) return;
     twine_mod_split_use_reload(ctx, g_mkb_use_active ? 1 : 0, g_mkb_reload_active ? 1 : 0);
 }
 
