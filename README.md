@@ -32,8 +32,6 @@
 
 <p align="center"><img src=".github/hero.jpg" alt="007: The World Is Not Enough Banner" width="100%" /></p>
 
----
-
 ## Kiln Decomp Progress
 
 - 234 files totaling 76,595 lines of code
