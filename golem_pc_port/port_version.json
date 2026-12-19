@@ -1,6 +1,6 @@
 {
-    "version":  "1.0.25",
-    "updatedUtc":  "2026-12-19T20:40:57.0918631Z",
-    "notes":  "Add Up/Down wrap-around navigation in Golem F1 menu and embed redesigned Golem app/window icon.",
-    "contentHash":  "68730a1aa493a081"
+    "version":  "1.0.28",
+    "updatedUtc":  "2026-12-19T22:58:47.9955968Z",
+    "notes":  "Tighten Golem F1 overlay focus highlight 1:1 with widget borders.",
+    "contentHash":  "4857329d63610e25"
 }
