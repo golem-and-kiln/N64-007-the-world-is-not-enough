@@ -30,6 +30,8 @@
 >
 > -[SheeshFr](https://github.com/sheeshfr)
 
+<p align="center"><img src=".github/hero.jpg" alt="007: The World Is Not Enough Banner" width="100%" /></p>
+
 ---
 
 ## Kiln Decomp Progress
