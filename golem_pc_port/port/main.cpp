@@ -30,6 +30,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <cctype>
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
@@ -123,20 +124,94 @@ struct TwineHostState {
 
 static TwineHostState g_host;
 
+static std::filesystem::path resolve_exe_dir_path() {
+    wchar_t exe_buf[4096] = {0};
+    DWORD len = GetModuleFileNameW(nullptr, exe_buf, 4095);
+    if (len > 0 && len < 4095) {
+        exe_buf[len] = L'\0';
+        return std::filesystem::path(exe_buf).parent_path();
+    }
+    std::error_code ec;
+    return std::filesystem::current_path(ec);
+}
+
 static std::string resolve_port_root() {
-    char exe_dir[MAX_PATH] = {0};
-    DWORD len = GetModuleFileNameA(nullptr, exe_dir, MAX_PATH - 1);
-    exe_dir[len] = '\0';
-    std::filesystem::path p(exe_dir);
-    p = p.parent_path();
+    std::filesystem::path p = resolve_exe_dir_path();
     if (p.filename() == "out" || p.filename() == "OUT") {
         p = p.parent_path();
     }
     return p.string();
 }
 
+static void append_drop_rom_here_candidates(const std::filesystem::path& exe_dir,
+                                            const std::filesystem::path& port_root,
+                                            std::vector<std::filesystem::path>& candidates) {
+    namespace fs = std::filesystem;
+    std::vector<fs::path> search_dirs;
+    auto add_dir = [&](const fs::path& base) {
+        if (base.empty()) return;
+        std::error_code ec;
+        fs::path dir = base / "drop rom here";
+        fs::path norm = fs::weakly_canonical(dir, ec);
+        if (ec || norm.empty()) {
+            norm = dir.lexically_normal();
+        }
+        for (const fs::path& existing : search_dirs) {
+            if (existing == norm) return;
+        }
+        search_dirs.push_back(std::move(norm));
+    };
+    add_dir(exe_dir);
+    add_dir(port_root);
+
+    for (const fs::path& dir : search_dirs) {
+        std::error_code ec;
+        if (!fs::exists(dir, ec) || ec || !fs::is_directory(dir, ec) || ec) {
+            continue;
+        }
+        std::vector<fs::path> found;
+        for (fs::directory_iterator it(dir, fs::directory_options::skip_permission_denied, ec);
+             !ec && it != fs::directory_iterator();
+             it.increment(ec)) {
+            std::error_code file_ec;
+            const fs::path p = it->path();
+            if (!fs::is_regular_file(p, file_ec) || file_ec) {
+                continue;
+            }
+            const auto fname_u8 = p.filename().u8string();
+            if (fname_u8.empty() || fname_u8[0] == u8'.') {
+                continue;
+            }
+            const auto ext_u8 = p.extension().u8string();
+            std::string ext(reinterpret_cast<const char*>(ext_u8.data()), ext_u8.size());
+            for (char& c : ext) {
+                c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+            }
+            if (ext == ".z64" || ext == ".v64" || ext == ".n64") {
+                found.push_back(p);
+            }
+        }
+        std::sort(found.begin(), found.end(), [](const fs::path& a, const fs::path& b) {
+            const auto au8 = a.filename().u8string();
+            const auto bu8 = b.filename().u8string();
+            std::string sa(reinterpret_cast<const char*>(au8.data()), au8.size());
+            std::string sb(reinterpret_cast<const char*>(bu8.data()), bu8.size());
+            for (char& c : sa) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+            for (char& c : sb) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+            if (sa != sb) return sa < sb;
+            return au8 < bu8;
+        });
+        candidates.insert(candidates.end(), found.begin(), found.end());
+    }
+}
+
 static bool load_rom_readonly_to_z64(const std::string& path, std::vector<uint8_t>& out_rom) {
-    std::ifstream ifs(path, std::ios::binary | std::ios::ate);
+    if (path.empty()) return false;
+    std::ifstream ifs(std::filesystem::path(reinterpret_cast<const char8_t*>(path.c_str())),
+                      std::ios::binary | std::ios::ate);
+    if (!ifs.is_open()) {
+        ifs.open(std::filesystem::path(path), std::ios::binary | std::ios::ate);
+    }
     if (!ifs.is_open()) return false;
     const std::streamsize sz = ifs.tellg();
     if (sz < 0x1000) return false;
@@ -447,8 +522,12 @@ static void on_update_gfx(void*) {
     bool video_dirty = false;
     bool bug_report_req = false;
     SDL_Event ev{};
-    while (SDL_PollEvent(&ev)) {
+    bool have_ev = (TwineOverlay_IsOpen() && g_host.smoke_seconds <= 0)
+                       ? (SDL_WaitEventTimeout(&ev, 15) != 0)
+                       : (SDL_PollEvent(&ev) != 0);
+    while (have_ev) {
         if (ev.type == SDL_QUIT) {
+            TwineSettings_Save(g_host.settings_path.c_str(), &g_host.settings);
             ultramodern::set_paused(false);
             twine_audio::set_paused(false);
             ultramodern::quit();
@@ -457,8 +536,10 @@ static void on_update_gfx(void*) {
         if (ev.type == SDL_WINDOWEVENT && ev.window.event == SDL_WINDOWEVENT_CLOSE) {
             if (TwineOverlay_IsOverlayWindowId(ev.window.windowID)) {
                 TwineOverlay_SetOpen(false);
+                have_ev = (SDL_PollEvent(&ev) != 0);
                 continue;
             }
+            TwineSettings_Save(g_host.settings_path.c_str(), &g_host.settings);
             ultramodern::set_paused(false);
             twine_audio::set_paused(false);
             ultramodern::quit();
@@ -494,6 +575,8 @@ static void on_update_gfx(void*) {
             if (!TwineOverlay_IsOpen() && !TwineControls_IsCapturing(nullptr)) {
                 TwineControls_NoteControllerActivity();
                 TwineCursor_HideImmediate();
+            } else if (TwineOverlay_IsOpen()) {
+                TwineOverlay_NoteActivity();
             }
         }
 
@@ -566,6 +649,7 @@ static void on_update_gfx(void*) {
             TwineControls_SetKeyScancode(static_cast<int>(ev.key.keysym.scancode), false);
             twine_hotkeys::update_keyboard_control(ev.key.keysym.scancode, false, &g_host.settings.controls);
         }
+        have_ev = (SDL_PollEvent(&ev) != 0);
     }
 
     if (!TwineControls_IsCapturing(nullptr) && TwineControls_CheckQuickMenuChord()) {
@@ -691,6 +775,7 @@ static void on_update_gfx(void*) {
         }
         if (ovl_flags & 128u) {
             g_host.reload_requested = false;
+            TwineSettings_Save(g_host.settings_path.c_str(), &g_host.settings);
             TwineOverlay_SetOpen(false);
             ultramodern::set_paused(false);
             twine_audio::set_paused(false);
@@ -810,6 +895,15 @@ static void enable_windows_per_monitor_dpi_v2() {
 }
 
 int main(int argc, char** argv) {
+    if (const char* verbose_env = std::getenv("GOLEM_VERBOSE_TERMINAL")) {
+        if (std::strcmp(verbose_env, "1") == 0) {
+            if (AllocConsole()) {
+                std::freopen("CONOUT$", "w", stdout);
+                std::freopen("CONOUT$", "w", stderr);
+                SetConsoleTitleA("007: The World Is Not Enough — Verbose Terminal");
+            }
+        }
+    }
     enable_windows_per_monitor_dpi_v2();
     AddVectoredExceptionHandler(1, twine_vectored_crash_handler);
     const char* cli_rom = nullptr;
@@ -858,19 +952,24 @@ int main(int argc, char** argv) {
 
     std::string rom_path = (cli_rom && cli_rom[0])
                                ? std::string(cli_rom)
-                               : (g_host.settings.rom_path[0] ? std::string(g_host.settings.rom_path)
-                                                              : std::string(port_default_rom_path()));
+                               : std::string(g_host.settings.rom_path);
 
     std::vector<uint8_t> rom_bytes;
-    bool rom_loaded = load_rom_readonly_to_z64(rom_path, rom_bytes);
+    bool rom_loaded = !rom_path.empty() && load_rom_readonly_to_z64(rom_path, rom_bytes);
     if (!rom_loaded && (!cli_rom || !cli_rom[0])) {
         namespace fs = std::filesystem;
         std::vector<fs::path> candidates;
+        const fs::path exe_dir = resolve_exe_dir_path();
+        fs::path port_root = exe_dir;
+        if (port_root.filename() == "out" || port_root.filename() == "OUT") {
+            port_root = port_root.parent_path();
+        }
+        append_drop_rom_here_candidates(exe_dir, port_root, candidates);
         const char* default_rom = port_default_rom_path();
         if (default_rom && default_rom[0] && rom_path != default_rom) {
-            candidates.emplace_back(default_rom);
+            candidates.emplace_back(reinterpret_cast<const char8_t*>(default_rom));
         }
-        const fs::path rel_n64_dir = fs::path(g_host.port_root) / ".." / ".." / "roms" / "n64";
+        const fs::path rel_n64_dir = port_root / ".." / ".." / "roms" / "n64";
         static const char* const kRomNames[] = {
             "007 The World Is Not Enough.v64",
             "007 The World Is Not Enough.z64",
@@ -889,7 +988,8 @@ int main(int argc, char** argv) {
             if (!fs::exists(norm, ec) || ec) {
                 continue;
             }
-            const std::string cand_str = norm.string();
+            const auto cand_u8 = norm.u8string();
+            const std::string cand_str(reinterpret_cast<const char*>(cand_u8.data()), cand_u8.size());
             if (cand_str == rom_path) {
                 continue;
             }
@@ -905,7 +1005,9 @@ int main(int argc, char** argv) {
         }
     }
     if (!rom_loaded) {
-        std::fprintf(stderr, "[FATAL] Failed to open read-only N64 ROM: %s\n", rom_path.c_str());
+        std::fprintf(stderr,
+                     "[FATAL] Failed to open read-only N64 ROM (%s). Drop your retail N64 ROM (.z64/.v64/.n64) into 'drop rom here', pass --rom <path>, or launch via Golem.\n",
+                     rom_path.empty() ? "<none>" : rom_path.c_str());
         return 2;
     }
     if (rom_bytes.size() >= 0x34) {

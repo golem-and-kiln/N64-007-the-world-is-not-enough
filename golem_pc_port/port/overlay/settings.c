@@ -6,7 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-static const char *DEFAULT_TWINE_ROM_PATH = "<path/to/007> The World Is Not Enough.v64";
+static const char *DEFAULT_TWINE_ROM_PATH = "R:\\Golem\\roms\\n64\\007 The World Is Not Enough.v64";
 
 const char *port_default_rom_path(void) {
     return DEFAULT_TWINE_ROM_PATH;
@@ -156,6 +156,9 @@ bool TwineSettings_Load(const char *json_path, TwinePortSettings *s) {
     free(buf);
     if (!root) return false;
 
+    const cJSON *jver = cJSON_GetObjectItemCaseSensitive(root, "version");
+    int loaded_version = cJSON_IsNumber(jver) ? jver->valueint : 0;
+
     const cJSON *jrom = cJSON_GetObjectItemCaseSensitive(root, "rom_path");
     if (cJSON_IsString(jrom) && jrom->valuestring && jrom->valuestring[0]) {
         snprintf(s->rom_path, sizeof(s->rom_path), "%s", jrom->valuestring);
@@ -254,17 +257,38 @@ bool TwineSettings_Load(const char *json_path, TwinePortSettings *s) {
                 if (!cJSON_IsObject(jb)) continue;
                 const cJSON *jid = cJSON_GetObjectItemCaseSensitive(jb, "id");
                 const cJSON *jctl = cJSON_GetObjectItemCaseSensitive(jb, "controller");
-                if (!cJSON_IsString(jid) || !jid->valuestring || !cJSON_IsString(jctl) || !jctl->valuestring) continue;
-                for (int k = 0; k < TWINE_CTRL_ACTION_COUNT; k++) {
-                    if (strcmp(jid->valuestring, TwineControls_GetCtrlActionId(k)) == 0) {
-                        uint8_t parsed = TWINE_PAD_NONE;
-                        if (TwineControls_ParseCtrlInputString(jctl->valuestring, &parsed)) {
-                            s->controls.ctrl_bindings[k] = parsed;
+                const cJSON *jkbm = cJSON_GetObjectItemCaseSensitive(jb, "kbm");
+                if (!cJSON_IsString(jid) || !jid->valuestring) continue;
+                if (cJSON_IsString(jctl) && jctl->valuestring) {
+                    for (int k = 0; k < TWINE_CTRL_ACTION_COUNT; k++) {
+                        if (strcmp(jid->valuestring, TwineControls_GetCtrlActionId(k)) == 0) {
+                            uint8_t parsed = TWINE_PAD_NONE;
+                            if (TwineControls_ParseCtrlInputString(jctl->valuestring, &parsed)) {
+                                s->controls.ctrl_bindings[k] = parsed;
+                            }
+                            break;
                         }
-                        break;
+                    }
+                }
+                if (cJSON_IsString(jkbm) && jkbm->valuestring &&
+                    strcmp(jid->valuestring, "aim_look") != 0) {
+                    for (int m = 0; m < TWINE_KBM_ACTION_COUNT; m++) {
+                        if (strcmp(jid->valuestring, TwineControls_GetKbmActionId(m)) == 0) {
+                            TwineKbmBinding parsed_kbm = { TWINE_KBM_NONE, 0 };
+                            if (TwineControls_ParseKbmInputString(jkbm->valuestring, &parsed_kbm)) {
+                                s->controls.kbm_bindings[m] = parsed_kbm;
+                            }
+                            break;
+                        }
                     }
                 }
             }
+        }
+        if (loaded_version < 9 &&
+            s->controls.ctrl_bindings[TWINE_CTRL_NEXT_WEAPON] == TWINE_PAD_Y &&
+            s->controls.ctrl_bindings[TWINE_CTRL_PREV_WEAPON] == TWINE_PAD_LB) {
+            s->controls.ctrl_bindings[TWINE_CTRL_NEXT_WEAPON] = TWINE_PAD_DPAD_UP;
+            s->controls.ctrl_bindings[TWINE_CTRL_PREV_WEAPON] = TWINE_PAD_DPAD_DOWN;
         }
     }
 
@@ -323,7 +347,7 @@ bool TwineSettings_Save(const char *json_path, const TwinePortSettings *s) {
     cJSON *root = cJSON_CreateObject();
     if (!root) return false;
 
-    cJSON_AddNumberToObject(root, "version", 8);
+    cJSON_AddNumberToObject(root, "version", 9);
     cJSON_AddStringToObject(root, "rom_path", s->rom_path);
     cJSON_AddNumberToObject(root, "fast_forward_speed", s->fast_forward_speed);
     cJSON_AddBoolToObject(root, "pause_while_open", s->pause_while_open);
@@ -418,6 +442,34 @@ bool TwineSettings_Save(const char *json_path, const TwinePortSettings *s) {
             fclose(ef);
         }
     }
+    typedef struct {
+        const char *id;
+        const char *name;
+        const char *note;
+        const char *kbm;
+        const char *controller;
+    } TwineCanonicalActionDefault;
+    static const TwineCanonicalActionDefault kDefaults[] = {
+        { "move_forward",       "Move Forward",                NULL,       "W",           "Left Stick Up" },
+        { "move_backward",      "Move Backward",               NULL,       "S",           "Left Stick Down" },
+        { "strafe_left",        "Strafe Left",                 NULL,       "A",           "Left Stick Left" },
+        { "strafe_right",       "Strafe Right",                NULL,       "D",           "Left Stick Right" },
+        { "aim_look",           "Aim / Camera Look",           "FPS look", "Mouse Move",  "Right Stick" },
+        { "shoot",              "Shoot / Fire",                NULL,       "Mouse Left",  "RT" },
+        { "aim_zoom",           "Aim / Zoom (ADS)",            NULL,       "Mouse Right", "LT" },
+        { "jump",               "Jump",                        NULL,       "Space",       "A" },
+        { "crouch",             "Crouch",                      NULL,       "C",           "B" },
+        { "use",                "Use / Interact",              NULL,       "F",           "X" },
+        { "reload",             "Reload",                      NULL,       "R",           "RB" },
+        { "next_weapon",        "Next Weapon",                 NULL,       "Scroll Up",   "D-Pad Up" },
+        { "prev_weapon",        "Previous Weapon",             NULL,       "Scroll Down", "D-Pad Down" },
+        { "next_gadget",        "Next Equipment / Gadget",     NULL,       "X",           "D-Pad Right" },
+        { "prev_gadget",        "Previous Equipment / Gadget", NULL,       "Z",           "D-Pad Left" },
+        { "swap_weapon_gadget", "Swap Weapon / Equipment",     NULL,       "Q",           "Y" },
+        { "punch",              "Punch / Quick Melee",         NULL,       "V",           "RS Click" },
+        { "objectives",         "Objectives",                  NULL,       "Tab",         "Back / View" },
+        { "pause",              "Pause / Menu",                NULL,       "Escape",      "Start" }
+    };
     if (existing_abs) {
         int n = cJSON_GetArraySize(existing_abs);
         for (int i = 0; i < n; i++) {
@@ -431,35 +483,55 @@ bool TwineSettings_Save(const char *json_path, const TwinePortSettings *s) {
                     break;
                 }
             }
+            for (int m = 0; m < TWINE_KBM_ACTION_COUNT; m++) {
+                if (strcmp(jid->valuestring, TwineControls_GetKbmActionId(m)) == 0) {
+                    char kbuf[64];
+                    TwineControls_FormatKbmInput(&s->controls.kbm_bindings[m], kbuf, (int)sizeof(kbuf));
+                    cJSON_DeleteItemFromObjectCaseSensitive(item, "kbm");
+                    cJSON_AddStringToObject(item, "kbm", kbuf);
+                    break;
+                }
+            }
+        }
+        for (size_t i = 0; i < sizeof(kDefaults) / sizeof(kDefaults[0]); i++) {
+            bool present = false;
+            for (int j = 0; j < n; j++) {
+                cJSON *item = cJSON_GetArrayItem(existing_abs, j);
+                cJSON *jid = cJSON_IsObject(item) ? cJSON_GetObjectItemCaseSensitive(item, "id") : NULL;
+                if (cJSON_IsString(jid) && jid->valuestring && strcmp(jid->valuestring, kDefaults[i].id) == 0) {
+                    present = true;
+                    break;
+                }
+            }
+            if (!present) {
+                cJSON *item = cJSON_CreateObject();
+                cJSON_AddStringToObject(item, "id", kDefaults[i].id);
+                cJSON_AddStringToObject(item, "name", kDefaults[i].name);
+                if (kDefaults[i].note) cJSON_AddStringToObject(item, "note", kDefaults[i].note);
+                else cJSON_AddNullToObject(item, "note");
+                char kbuf[64];
+                const char *kbm_str = kDefaults[i].kbm;
+                for (int m = 0; m < TWINE_KBM_ACTION_COUNT; m++) {
+                    if (strcmp(kDefaults[i].id, TwineControls_GetKbmActionId(m)) == 0) {
+                        TwineControls_FormatKbmInput(&s->controls.kbm_bindings[m], kbuf, (int)sizeof(kbuf));
+                        kbm_str = kbuf;
+                        break;
+                    }
+                }
+                cJSON_AddStringToObject(item, "kbm", kbm_str);
+                const char *ctl_str = kDefaults[i].controller;
+                for (int k = 0; k < TWINE_CTRL_ACTION_COUNT; k++) {
+                    if (strcmp(kDefaults[i].id, TwineControls_GetCtrlActionId(k)) == 0) {
+                        ctl_str = TwineControls_FormatCtrlInput(s->controls.ctrl_bindings[k]);
+                        break;
+                    }
+                }
+                cJSON_AddStringToObject(item, "controller", ctl_str);
+                cJSON_AddItemToArray(existing_abs, item);
+            }
         }
         cJSON_AddItemToObject(jctrl, "action_bindings", existing_abs);
     } else {
-        typedef struct {
-            const char *id;
-            const char *name;
-            const char *note;
-            const char *kbm;
-            const char *controller;
-        } TwineCanonicalActionDefault;
-        static const TwineCanonicalActionDefault kDefaults[] = {
-            { "move_forward",  "Move Forward",              NULL,       "W",           "Left Stick Up" },
-            { "move_backward", "Move Backward",             NULL,       "S",           "Left Stick Down" },
-            { "strafe_left",   "Strafe Left",               NULL,       "A",           "Left Stick Left" },
-            { "strafe_right",  "Strafe Right",              NULL,       "D",           "Left Stick Right" },
-            { "aim_look",      "Aim / Camera Look",         "FPS look", "Mouse Move",  "Right Stick" },
-            { "shoot",         "Shoot / Fire",              NULL,       "Mouse Left",  "RT" },
-            { "aim_zoom",      "Aim / Zoom (ADS)",          NULL,       "Mouse Right", "LT" },
-            { "jump",          "Jump",                      NULL,       "Space",       "A" },
-            { "crouch",        "Crouch",                    NULL,       "C",           "B" },
-            { "use",           "Use / Interact",            NULL,       "F",           "X" },
-            { "reload",        "Reload",                    NULL,       "R",           "RB" },
-            { "next_weapon",   "Next Weapon",               NULL,       "Scroll Up",   "Y" },
-            { "prev_weapon",   "Previous Weapon",           NULL,       "Scroll Down", "LB" },
-            { "next_gadget",   "Next Equipment / Gadget",   NULL,       "X",           "D-Pad Right" },
-            { "prev_gadget",   "Previous Equipment / Gadget",NULL,      "Z",           "D-Pad Left" },
-            { "objectives",    "Objectives",                NULL,       "Tab",         "Back / View" },
-            { "pause",         "Pause / Menu",              NULL,       "Escape",      "Start" }
-        };
         cJSON *jabs = cJSON_CreateArray();
         for (size_t i = 0; i < sizeof(kDefaults) / sizeof(kDefaults[0]); i++) {
             cJSON *item = cJSON_CreateObject();
@@ -467,7 +539,16 @@ bool TwineSettings_Save(const char *json_path, const TwinePortSettings *s) {
             cJSON_AddStringToObject(item, "name", kDefaults[i].name);
             if (kDefaults[i].note) cJSON_AddStringToObject(item, "note", kDefaults[i].note);
             else cJSON_AddNullToObject(item, "note");
-            cJSON_AddStringToObject(item, "kbm", kDefaults[i].kbm);
+            char kbuf[64];
+            const char *kbm_str = kDefaults[i].kbm;
+            for (int m = 0; m < TWINE_KBM_ACTION_COUNT; m++) {
+                if (strcmp(kDefaults[i].id, TwineControls_GetKbmActionId(m)) == 0) {
+                    TwineControls_FormatKbmInput(&s->controls.kbm_bindings[m], kbuf, (int)sizeof(kbuf));
+                    kbm_str = kbuf;
+                    break;
+                }
+            }
+            cJSON_AddStringToObject(item, "kbm", kbm_str);
             const char *ctl_str = kDefaults[i].controller;
             for (int k = 0; k < TWINE_CTRL_ACTION_COUNT; k++) {
                 if (strcmp(kDefaults[i].id, TwineControls_GetCtrlActionId(k)) == 0) {

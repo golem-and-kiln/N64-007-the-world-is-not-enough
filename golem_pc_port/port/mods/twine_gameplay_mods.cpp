@@ -19,6 +19,8 @@
 
 extern "C" {
 void Player_UpdateWeaponScale(uint8_t *rdram, recomp_context *ctx);
+void Player_ResetWeaponScale(uint8_t *rdram, recomp_context *ctx);
+void Player_CancelReloadAndEquip(uint8_t *rdram, recomp_context *ctx);
 void Sfx_PlayUiSound(uint8_t *rdram, recomp_context *ctx);
 }
 
@@ -567,7 +569,7 @@ void twine_mod_handle_equipment_cycle(uint8_t *rdram,
 
     if (cur_wpn >= 0x28 && cur_wpn < 55) {
         *last_gadget_id = cur_wpn;
-    } else if (cur_wpn > 0 && cur_wpn < 0x28 && MEM_HU(static_cast<int32_t>(state + 0x134u), 0) == 0u) {
+    } else if (cur_wpn > 0 && cur_wpn < 0x28) {
         MEM_H(static_cast<int32_t>(state + 0x134u), 0) = static_cast<uint16_t>(cur_wpn);
     }
 
@@ -629,6 +631,195 @@ void twine_mod_handle_equipment_cycle(uint8_t *rdram,
         } else {
             play_ui_sound_scratch(rdram, ctx, 0xEC);
         }
+    }
+}
+
+void twine_mod_handle_weapon_equipment_swap(uint8_t *rdram,
+                                            recomp_context *ctx,
+                                            uint32_t actor,
+                                            uint32_t rig,
+                                            uint32_t state,
+                                            int8_t cur_wpn,
+                                            int8_t pend_wpn,
+                                            int *pending_swap_toggle,
+                                            int8_t *last_gadget_id) {
+    if (!rdram || !ctx || !pending_swap_toggle || !last_gadget_id) return;
+    if (!*pending_swap_toggle) return;
+    *pending_swap_toggle = 0;
+
+    if (!is_viewmodel_switch_ready(rdram, state)) return;
+
+    constexpr int kGadgetStart = 0x28;
+    constexpr int kMaxSelectable = 55;
+
+    if (pend_wpn < kGadgetStart) {
+        int target_gadget = -1;
+        if (*last_gadget_id >= kGadgetStart && *last_gadget_id < kMaxSelectable &&
+            MEM_BU(static_cast<int32_t>(state + 0x1FCu + static_cast<uint32_t>(*last_gadget_id) * 8u), 0) != 0u) {
+            target_gadget = *last_gadget_id;
+        } else {
+            for (int cand = kGadgetStart; cand < kMaxSelectable; cand++) {
+                if (MEM_BU(static_cast<int32_t>(state + 0x1FCu + static_cast<uint32_t>(cand) * 8u), 0) != 0u) {
+                    target_gadget = cand;
+                    break;
+                }
+            }
+        }
+        if (target_gadget >= kGadgetStart) {
+            MEM_H(static_cast<int32_t>(state + 0x134u), 0) = static_cast<uint16_t>(cur_wpn);
+            MEM_B(static_cast<int32_t>(rig + 0x10u), 0) = static_cast<uint8_t>(cur_wpn);
+            MEM_B(static_cast<int32_t>(rig + 0x0Fu), 0) = static_cast<uint8_t>(target_gadget);
+            *last_gadget_id = static_cast<int8_t>(target_gadget);
+            play_ui_sound_scratch(rdram, ctx, 0x118);
+            recomp_context scratch = *ctx;
+            scratch.r4 = static_cast<gpr>(static_cast<int32_t>(actor));
+            scratch.r29 = ctx->r29 - 0x40;
+            Player_UpdateWeaponScale(rdram, &scratch);
+            update_equipped_slot_index(rdram, state, static_cast<int8_t>(target_gadget));
+        } else {
+            play_ui_sound_scratch(rdram, ctx, 0xEC);
+        }
+    } else {
+        *last_gadget_id = cur_wpn;
+        int8_t saved = static_cast<int8_t>(MEM_HU(static_cast<int32_t>(state + 0x134u), 0));
+        int target_wpn = -1;
+        if (saved >= 0 && saved < kGadgetStart &&
+            (saved == 0 || MEM_BU(static_cast<int32_t>(state + 0x1FCu + static_cast<uint32_t>(saved) * 8u), 0) != 0u)) {
+            target_wpn = saved;
+        } else {
+            for (int cand = 1; cand < kGadgetStart; cand++) {
+                if (MEM_BU(static_cast<int32_t>(state + 0x1FCu + static_cast<uint32_t>(cand) * 8u), 0) != 0u) {
+                    target_wpn = cand;
+                    break;
+                }
+            }
+            if (target_wpn < 0) target_wpn = 0;
+        }
+        MEM_B(static_cast<int32_t>(rig + 0x10u), 0) = static_cast<uint8_t>(cur_wpn);
+        MEM_B(static_cast<int32_t>(rig + 0x0Fu), 0) = static_cast<uint8_t>(target_wpn);
+        play_ui_sound_scratch(rdram, ctx, 0x118);
+        recomp_context scratch = *ctx;
+        scratch.r4 = static_cast<gpr>(static_cast<int32_t>(actor));
+        scratch.r29 = ctx->r29 - 0x40;
+        Player_UpdateWeaponScale(rdram, &scratch);
+        update_equipped_slot_index(rdram, state, static_cast<int8_t>(target_wpn));
+    }
+}
+
+void twine_mod_handle_quick_punch(uint8_t *rdram,
+                                  recomp_context *ctx,
+                                  uint32_t actor,
+                                  uint32_t rig,
+                                  uint32_t state,
+                                  int8_t cur_wpn,
+                                  int8_t pend_wpn,
+                                  int *pending_punch,
+                                  int manual_switch_requested,
+                                  TwineQuickPunchState *qp) {
+    if (!rdram || !ctx || !pending_punch || !qp) return;
+
+    uint32_t viewmodel = static_cast<uint32_t>(MEM_W(static_cast<int32_t>(state + 0xA8u), 0));
+    if (viewmodel < 0x80000000u || viewmodel >= 0x80800000u) {
+        *pending_punch = 0;
+        *qp = {};
+        return;
+    }
+
+    int16_t vm_state = static_cast<int16_t>(MEM_H(static_cast<int32_t>(viewmodel + 0x7Au), 0));
+    int16_t action_mode = static_cast<int16_t>(MEM_H(static_cast<int32_t>(actor + 0x7Cu), 0));
+    if (action_mode == 2 || action_mode == 5 || action_mode == 10 || vm_state == 10 || vm_state == 11) {
+        *pending_punch = 0;
+        if (qp->phase != 0) *qp = {};
+        return;
+    }
+
+    if (qp->phase == 2) {
+        if (manual_switch_requested) {
+            *qp = {};
+            *pending_punch = 0;
+            return;
+        }
+        if (cur_wpn != 0) {
+            *qp = {};
+            return;
+        }
+        qp->ticks++;
+        if (vm_state == 6 || vm_state == 7 || vm_state == 9) {
+            qp->seen_swing_anim = 1;
+        }
+        if (*pending_punch != 0 && (vm_state == 0 || vm_state == 7)) {
+            *pending_punch = 0;
+            MEM_H(static_cast<int32_t>(state + 0x176u), 0) = static_cast<uint16_t>(static_cast<int16_t>(-1));
+            MEM_H(static_cast<int32_t>(state + 0x178u), 0) = 0u;
+            MEM_W(static_cast<int32_t>(state + 0x10u), 0) = 0u;
+            qp->phase = 1;
+            qp->ticks = 0;
+            qp->seen_swing_anim = 0;
+            return;
+        }
+        bool done = (qp->seen_swing_anim && vm_state == 0) ||
+                    (qp->ticks >= 40) ||
+                    (!qp->seen_swing_anim && qp->ticks >= 15);
+        if (done) {
+            int8_t ret_wpn = qp->return_wpn;
+            if (ret_wpn > 0 && ret_wpn < 55 &&
+                MEM_BU(static_cast<int32_t>(state + 0x1FCu + static_cast<uint32_t>(ret_wpn) * 8u), 0) != 0u) {
+                MEM_B(static_cast<int32_t>(rig + 0x10u), 0) = 0u;
+                MEM_B(static_cast<int32_t>(rig + 0x0Fu), 0) = static_cast<uint8_t>(ret_wpn);
+                recomp_context scratch = *ctx;
+                scratch.r4 = static_cast<gpr>(static_cast<int32_t>(actor));
+                scratch.r29 = ctx->r29 - 0x40;
+                Player_UpdateWeaponScale(rdram, &scratch);
+                update_equipped_slot_index(rdram, state, ret_wpn);
+            }
+            *qp = {};
+        }
+        return;
+    }
+
+    if (qp->phase == 1) {
+        *pending_punch = 0;
+        return;
+    }
+
+    if (*pending_punch != 0) {
+        *pending_punch = 0;
+        if (cur_wpn == 0 && pend_wpn == 0) {
+            return;
+        }
+        int8_t ret_wpn = (pend_wpn > 0 && pend_wpn < 55) ? pend_wpn : cur_wpn;
+        MEM_B(static_cast<int32_t>(state + 0x1FCu), 0) = 1u; /* Ensure Fists (0) unlocked */
+
+        /* Cancel any active ADS / scope scale */
+        MEM_H(static_cast<int32_t>(rig + 0x0Cu), 0) =
+            static_cast<uint16_t>(MEM_HU(static_cast<int32_t>(rig + 0x0Cu), 0) & ~1u);
+        {
+            recomp_context scratch = *ctx;
+            scratch.r4 = static_cast<gpr>(static_cast<int32_t>(actor));
+            scratch.r29 = ctx->r29 - 0x40;
+            Player_ResetWeaponScale(rdram, &scratch);
+        }
+
+        /* Immediately swap viewmodel to Fists (0) without overwriting saved_weapon_slot (state + 0x134) */
+        MEM_B(static_cast<int32_t>(rig + 0x10u), 0) = static_cast<uint8_t>(cur_wpn);
+        MEM_B(static_cast<int32_t>(rig + 0x0Eu), 0) = 0u;
+        MEM_B(static_cast<int32_t>(rig + 0x0Fu), 0) = 0u;
+        MEM_H(static_cast<int32_t>(state + 0x176u), 0) = static_cast<uint16_t>(static_cast<int16_t>(-1));
+        MEM_H(static_cast<int32_t>(state + 0x178u), 0) = 0u;
+        MEM_W(static_cast<int32_t>(state + 0x10u), 0) = 0u;
+        MEM_H(static_cast<int32_t>(state + 0x17Au), 0) = 0u;
+        {
+            recomp_context scratch = *ctx;
+            scratch.r4 = static_cast<gpr>(static_cast<int32_t>(actor));
+            scratch.r29 = ctx->r29 - 0x40;
+            Player_CancelReloadAndEquip(rdram, &scratch);
+        }
+        MEM_H(static_cast<int32_t>(viewmodel + 0x7Au), 0) = 0u; /* AI_VM_STATE_IDLE */
+
+        qp->phase = 1;
+        qp->return_wpn = ret_wpn;
+        qp->ticks = 0;
+        qp->seen_swing_anim = 0;
     }
 }
 

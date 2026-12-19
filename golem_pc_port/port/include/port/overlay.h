@@ -23,6 +23,7 @@ void TwineOverlay_SetBugReportThumbRgba(const uint8_t *rgba, int w, int h, int p
 bool TwineOverlay_IsBugReportOpen(void);
 bool TwineOverlay_IsOverlayWindowId(unsigned window_id);
 bool TwineOverlay_ProcessSdlEvent(const union SDL_Event *ev);
+void TwineOverlay_NoteActivity(void);
 
 /* Returns bitflags:
    bit 0  = settings changed

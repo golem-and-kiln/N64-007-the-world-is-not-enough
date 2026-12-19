@@ -63,6 +63,13 @@ void twine_mod_seed_scoped_weapon_zoom(uint8_t *rdram, uint32_t actor, uint32_t 
 void twine_mod_apply_pause_objectives_page(uint8_t *rdram, int *pending_objectives_open);
 
 #ifdef __RECOMP_H__
+typedef struct TwineQuickPunchState {
+    int phase;          /* 0=IDLE, 1=FIRE_EDGE_NEXT_FRAME, 2=SWINGING */
+    int8_t return_wpn;  /* Weapon or gadget to restore after punch */
+    int ticks;          /* Frames elapsed in current punch */
+    int seen_swing_anim;/* 1 once viewmodel enters FIRE_HOLD/FIRE_LOOP/ALT_HOLD */
+} TwineQuickPunchState;
+
 void twine_mod_handle_equipment_cycle(uint8_t *rdram,
                                       recomp_context *ctx,
                                       uint32_t actor,
@@ -72,6 +79,25 @@ void twine_mod_handle_equipment_cycle(uint8_t *rdram,
                                       int8_t pend_wpn,
                                       int *pending_gadget_delta,
                                       int8_t *last_gadget_id);
+void twine_mod_handle_weapon_equipment_swap(uint8_t *rdram,
+                                            recomp_context *ctx,
+                                            uint32_t actor,
+                                            uint32_t rig,
+                                            uint32_t state,
+                                            int8_t cur_wpn,
+                                            int8_t pend_wpn,
+                                            int *pending_swap_toggle,
+                                            int8_t *last_gadget_id);
+void twine_mod_handle_quick_punch(uint8_t *rdram,
+                                  recomp_context *ctx,
+                                  uint32_t actor,
+                                  uint32_t rig,
+                                  uint32_t state,
+                                  int8_t cur_wpn,
+                                  int8_t pend_wpn,
+                                  int *pending_punch,
+                                  int manual_switch_requested,
+                                  TwineQuickPunchState *qp);
 void twine_mod_split_use_interact(recomp_context *ctx, int mkb_use_active, int mkb_reload_active);
 void twine_mod_split_use_reload(recomp_context *ctx, int mkb_use_active, int mkb_reload_active);
 void twine_mod_allow_move_while_aiming(recomp_context *ctx);
