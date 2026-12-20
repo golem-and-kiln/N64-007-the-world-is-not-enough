@@ -335,6 +335,9 @@ void TwineControls_ConsumeModernInput(TwineModernInputState *out);
 void TwineControls_PeekModernInput(TwineModernInputState *out);
 bool TwineControls_HasAnyConnectedController(void);
 bool TwineControls_CheckQuickMenuChord(void);
+bool TwineControls_CheckFastForwardChord(void);
+bool TwineControls_CheckSaveStateChord(void);
+bool TwineControls_CheckLoadStateChord(void);
 void TwineControls_PromoteControllerByInstanceId(int instance_id);
 void TwineControls_GetControllerName(int port, char *buf, int buf_size);
 

@@ -655,6 +655,32 @@ static void on_update_gfx(void*) {
     if (!TwineControls_IsCapturing(nullptr) && TwineControls_CheckQuickMenuChord()) {
         TwineOverlay_SetOpen(TwineOverlay_IsBugReportOpen() || !TwineOverlay_IsOpen());
     }
+    if (!TwineControls_IsCapturing(nullptr) && !TwineOverlay_IsOpen()) {
+        if (TwineControls_CheckFastForwardChord()) {
+            g_host.fast_forward = !g_host.fast_forward;
+            const uint32_t mult = g_host.fast_forward
+                ? static_cast<uint32_t>(std::clamp(static_cast<int>(std::lround(g_host.settings.fast_forward_speed)), 2, 8))
+                : 1u;
+            ultramodern::set_speed_multiplier(mult);
+            std::snprintf(g_host.status_msg, sizeof(g_host.status_msg),
+                          "Fast-forward: %s (%ux)", g_host.fast_forward ? "ON" : "OFF", mult);
+            video_dirty = true;
+        }
+        if (TwineControls_CheckSaveStateChord()) {
+            if (TwineSaveState_RequestSave(0)) {
+                std::snprintf(g_host.status_msg, sizeof(g_host.status_msg), "Saving slot 0...");
+            } else {
+                std::snprintf(g_host.status_msg, sizeof(g_host.status_msg), "Quick Save failed");
+            }
+        }
+        if (TwineControls_CheckLoadStateChord()) {
+            if (TwineSaveState_RequestLoad(0)) {
+                std::snprintf(g_host.status_msg, sizeof(g_host.status_msg), "Loading slot 0...");
+            } else {
+                std::snprintf(g_host.status_msg, sizeof(g_host.status_msg), "No quick save in slot 0");
+            }
+        }
+    }
 
     static bool s_relative_mouse = false;
     static bool s_prev_ovl_open = false;

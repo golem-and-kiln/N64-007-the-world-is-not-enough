@@ -938,6 +938,20 @@ static uint32_t g_quick_menu_last_trigger_ms = 0u;
 static atomic_uint g_last_poll_ms = 0u;
 #endif
 static atomic_bool g_quick_menu_chord_pending = false;
+static atomic_bool g_ff_chord_pending = false;
+static atomic_bool g_save_chord_pending = false;
+static atomic_bool g_load_chord_pending = false;
+#ifndef TWINE_CONTROLS_NO_SDL
+static bool g_chord_prev_r3 = false;
+static bool g_chord_prev_rb = false;
+static bool g_chord_prev_lb = false;
+static bool g_chord_suppress_r3 = false;
+static bool g_chord_suppress_rb = false;
+static bool g_chord_suppress_lb = false;
+static uint32_t g_ff_chord_last_ms = 0u;
+static uint32_t g_save_chord_last_ms = 0u;
+static uint32_t g_load_chord_last_ms = 0u;
+#endif
 
 static uint32_t controls_ticks_ms(void) {
 #ifndef TWINE_CONTROLS_NO_SDL
@@ -1027,6 +1041,18 @@ static void sample_raw_controller(int port, TwineRawControllerSnapshot *snap) {
         snap->gc_buttons[SDL_CONTROLLER_BUTTON_START] = 0;
         snap->joy_buttons[6] = 0;
         snap->joy_buttons[7] = 0;
+    }
+    if (port == 0 && g_chord_suppress_r3) {
+        snap->gc_buttons[SDL_CONTROLLER_BUTTON_RIGHTSTICK] = 0;
+        snap->joy_buttons[9] = 0;
+    }
+    if (port == 0 && g_chord_suppress_rb) {
+        snap->gc_buttons[SDL_CONTROLLER_BUTTON_RIGHTSHOULDER] = 0;
+        snap->joy_buttons[5] = 0;
+    }
+    if (port == 0 && g_chord_suppress_lb) {
+        snap->gc_buttons[SDL_CONTROLLER_BUTTON_LEFTSHOULDER] = 0;
+        snap->joy_buttons[4] = 0;
     }
 #else
     (void)port;
@@ -1225,6 +1251,119 @@ static void twine_step_quick_menu_chord(bool raw_back, bool raw_start, uint32_t 
 }
 #endif
 
+#ifndef TWINE_CONTROLS_NO_SDL
+static void twine_step_emu_chords(bool raw_back, bool raw_r3, bool raw_rb, bool raw_lb,
+                                    uint32_t now_ms,
+                                    bool *io_back, bool *io_r3, bool *io_rb, bool *io_lb) {
+    if (!raw_r3) g_chord_suppress_r3 = false;
+    if (!raw_rb) g_chord_suppress_rb = false;
+    if (!raw_lb) g_chord_suppress_lb = false;
+
+    const bool allow_chords = !atomic_load(&g_overlay_open) && (g_capture_action < 0 && g_ctrl_capture_action < 0 && !g_external_capture_active);
+    if (allow_chords && raw_back) {
+        if (raw_r3 && !g_chord_prev_r3) {
+            g_chord_state = TWINE_QM_CHORD_LATCHED;
+            g_chord_tap_btn = 0;
+            g_chord_tap_until_ms = 0u;
+            g_chord_suppress_r3 = true;
+            if ((now_ms - g_ff_chord_last_ms) >= 250u) {
+                g_ff_chord_last_ms = now_ms;
+                atomic_store(&g_ff_chord_pending, true);
+                fprintf(stderr, "[Hotkeys] Select+R3 chord triggered (Fast Forward)\n");
+            }
+        }
+        if (raw_rb && !g_chord_prev_rb) {
+            g_chord_state = TWINE_QM_CHORD_LATCHED;
+            g_chord_tap_btn = 0;
+            g_chord_tap_until_ms = 0u;
+            g_chord_suppress_rb = true;
+            if ((now_ms - g_save_chord_last_ms) >= 350u) {
+                g_save_chord_last_ms = now_ms;
+                atomic_store(&g_save_chord_pending, true);
+                fprintf(stderr, "[Hotkeys] Select+R1 chord triggered (Save State)\n");
+            }
+        }
+        if (raw_lb && !g_chord_prev_lb) {
+            g_chord_state = TWINE_QM_CHORD_LATCHED;
+            g_chord_tap_btn = 0;
+            g_chord_tap_until_ms = 0u;
+            g_chord_suppress_lb = true;
+            if ((now_ms - g_load_chord_last_ms) >= 350u) {
+                g_load_chord_last_ms = now_ms;
+                atomic_store(&g_load_chord_pending, true);
+                fprintf(stderr, "[Hotkeys] Select+L1 chord triggered (Load State)\n");
+            }
+        }
+    }
+    g_chord_prev_r3 = raw_r3;
+    g_chord_prev_rb = raw_rb;
+    g_chord_prev_lb = raw_lb;
+
+    if (g_chord_state == TWINE_QM_CHORD_LATCHED && io_back) *io_back = false;
+    if (g_chord_suppress_r3 && io_r3) *io_r3 = false;
+    if (g_chord_suppress_rb && io_rb) *io_rb = false;
+    if (g_chord_suppress_lb && io_lb) *io_lb = false;
+}
+
+static void twine_fallback_poll_emu_chords(void) {
+    const uint32_t now_ms = controls_ticks_ms();
+    const uint32_t last_poll = (uint32_t)atomic_load_explicit(&g_last_poll_ms, memory_order_acquire);
+    if ((now_ms - last_poll) <= 100u) return;
+    bool any_back = false, any_r3 = false, any_rb = false, any_lb = false;
+    for (int i = 0; i < TWINE_MAX_PADS; i++) {
+        if (g_controllers[i] && SDL_GameControllerGetAttached(g_controllers[i])) {
+            if (SDL_GameControllerGetButton(g_controllers[i], SDL_CONTROLLER_BUTTON_BACK)) any_back = true;
+            if (SDL_GameControllerGetButton(g_controllers[i], SDL_CONTROLLER_BUTTON_RIGHTSTICK)) any_r3 = true;
+            if (SDL_GameControllerGetButton(g_controllers[i], SDL_CONTROLLER_BUTTON_RIGHTSHOULDER)) any_rb = true;
+            if (SDL_GameControllerGetButton(g_controllers[i], SDL_CONTROLLER_BUTTON_LEFTSHOULDER)) any_lb = true;
+        } else if (g_raw_joysticks[i] && SDL_JoystickGetAttached(g_raw_joysticks[i])) {
+            int nb = SDL_JoystickNumButtons(g_raw_joysticks[i]);
+            if (nb > 4 && SDL_JoystickGetButton(g_raw_joysticks[i], 4)) any_lb = true;
+            if (nb > 5 && SDL_JoystickGetButton(g_raw_joysticks[i], 5)) any_rb = true;
+            if (nb > 6 && SDL_JoystickGetButton(g_raw_joysticks[i], 6)) any_back = true;
+            if (nb > 9 && SDL_JoystickGetButton(g_raw_joysticks[i], 9)) any_r3 = true;
+        }
+    }
+    bool eb = false, er3 = false, erb = false, elb = false;
+    lock_chord();
+    twine_step_emu_chords(any_back, any_r3, any_rb, any_lb, now_ms, &eb, &er3, &erb, &elb);
+    unlock_chord();
+}
+#endif
+
+bool TwineControls_CheckFastForwardChord(void) {
+    if (atomic_exchange(&g_ff_chord_pending, false)) return true;
+#ifndef TWINE_CONTROLS_NO_SDL
+    if (!atomic_load(&g_overlay_open)) {
+        twine_fallback_poll_emu_chords();
+        return atomic_exchange(&g_ff_chord_pending, false);
+    }
+#endif
+    return false;
+}
+
+bool TwineControls_CheckSaveStateChord(void) {
+    if (atomic_exchange(&g_save_chord_pending, false)) return true;
+#ifndef TWINE_CONTROLS_NO_SDL
+    if (!atomic_load(&g_overlay_open)) {
+        twine_fallback_poll_emu_chords();
+        return atomic_exchange(&g_save_chord_pending, false);
+    }
+#endif
+    return false;
+}
+
+bool TwineControls_CheckLoadStateChord(void) {
+    if (atomic_exchange(&g_load_chord_pending, false)) return true;
+#ifndef TWINE_CONTROLS_NO_SDL
+    if (!atomic_load(&g_overlay_open)) {
+        twine_fallback_poll_emu_chords();
+        return atomic_exchange(&g_load_chord_pending, false);
+    }
+#endif
+    return false;
+}
+
 bool TwineControls_CheckQuickMenuChord(void) {
     if (atomic_exchange(&g_quick_menu_chord_pending, false)) {
         return true;
@@ -1281,6 +1420,20 @@ void TwineControls_Init(void) {
     g_chord_tap_until_ms = 0u;
 #endif
     atomic_store(&g_quick_menu_chord_pending, false);
+    atomic_store(&g_ff_chord_pending, false);
+    atomic_store(&g_save_chord_pending, false);
+    atomic_store(&g_load_chord_pending, false);
+#ifndef TWINE_CONTROLS_NO_SDL
+    g_chord_prev_r3 = false;
+    g_chord_prev_rb = false;
+    g_chord_prev_lb = false;
+    g_chord_suppress_r3 = false;
+    g_chord_suppress_rb = false;
+    g_chord_suppress_lb = false;
+    g_ff_chord_last_ms = 0u;
+    g_save_chord_last_ms = 0u;
+    g_load_chord_last_ms = 0u;
+#endif
 
 #ifndef TWINE_CONTROLS_NO_SDL
     for (int i = 0; i < TWINE_MAX_PADS; i++) {
@@ -1963,21 +2116,58 @@ void TwineControls_Poll(const TwineControlConfig *cfg) {
         }
         if (p == 0) {
             bool eb = false, es = false;
+            bool er3 = xb.r3, erb = xb.rb, elb = xb.lb;
+            const uint32_t now_ms = controls_ticks_ms();
             lock_chord();
-            twine_step_quick_menu_chord(xb.back_select, xb.start, controls_ticks_ms(), &eb, &es);
+            twine_step_quick_menu_chord(xb.back_select, xb.start, now_ms, &eb, &es);
+            twine_step_emu_chords(xb.back_select, xb.r3, xb.rb, xb.lb, now_ms, &eb, &er3, &erb, &elb);
             unlock_chord();
             xb.back_select = eb;
             xb.start = es;
-        } else if (xb.back_select && xb.start) {
+            xb.r3 = er3;
+            xb.rb = erb;
+            xb.lb = elb;
+        } else if (xb.back_select && (xb.start || xb.r3 || xb.rb || xb.lb)) {
             const uint32_t now_ms = controls_ticks_ms();
+            const bool trig_start = xb.start;
+            const bool trig_r3 = xb.r3;
+            const bool trig_rb = xb.rb;
+            const bool trig_lb = xb.lb;
             xb.back_select = false;
-            xb.start = false;
             lock_chord();
             g_chord_state = TWINE_QM_CHORD_LATCHED;
-            if ((now_ms - g_quick_menu_last_trigger_ms) >= 400u) {
-                g_quick_menu_last_trigger_ms = now_ms;
-                atomic_store(&g_quick_menu_chord_pending, true);
-                fprintf(stderr, "[QuickMenu] Select+Start chord triggered (pad %d)\n", p);
+            if (trig_start) {
+                xb.start = false;
+                if ((now_ms - g_quick_menu_last_trigger_ms) >= 400u) {
+                    g_quick_menu_last_trigger_ms = now_ms;
+                    atomic_store(&g_quick_menu_chord_pending, true);
+                    fprintf(stderr, "[QuickMenu] Select+Start chord triggered (pad %d)\n", p);
+                }
+            } else if (!atomic_load(&g_overlay_open) && (g_capture_action < 0 && g_ctrl_capture_action < 0 && !g_external_capture_active)) {
+                if (trig_r3) {
+                    xb.r3 = false;
+                    if ((now_ms - g_ff_chord_last_ms) >= 250u) {
+                        g_ff_chord_last_ms = now_ms;
+                        atomic_store(&g_ff_chord_pending, true);
+                        fprintf(stderr, "[Hotkeys] Select+R3 chord triggered (pad %d)\n", p);
+                    }
+                }
+                if (trig_rb) {
+                    xb.rb = false;
+                    if ((now_ms - g_save_chord_last_ms) >= 350u) {
+                        g_save_chord_last_ms = now_ms;
+                        atomic_store(&g_save_chord_pending, true);
+                        fprintf(stderr, "[Hotkeys] Select+R1 chord triggered (pad %d)\n", p);
+                    }
+                }
+                if (trig_lb) {
+                    xb.lb = false;
+                    if ((now_ms - g_load_chord_last_ms) >= 350u) {
+                        g_load_chord_last_ms = now_ms;
+                        atomic_store(&g_load_chord_pending, true);
+                        fprintf(stderr, "[Hotkeys] Select+L1 chord triggered (pad %d)\n", p);
+                    }
+                }
             }
             unlock_chord();
         }

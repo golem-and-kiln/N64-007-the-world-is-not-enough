@@ -496,10 +496,10 @@ void sync_state_from_port(TwinePortSettings *settings,
     /* Hotkeys */
     if (g_state.hotkeys.entries.empty()) {
         g_state.hotkeys.entries = {
-            {"overlay",    "Settings Menu",     "Toggle F1 settings window",            "F1",  "F1",  false},
-            {"quicksave",  "Quick Save",        "Save slot 0 RAM + overlay snapshot",   "F5",  "F5",  false},
-            {"fastfwd",    "Fast-Forward",      "Toggle speed multiplier",              "F8",  "F8",  false},
-            {"quickload",  "Quick Load",        "Restore slot 0 RAM + overlay snapshot","F9",  "F9",  false},
+            {"overlay",    "Settings Menu",     "Toggle F1 settings window",            "F1 / Select+Start", "F1 / Select+Start", false},
+            {"quicksave",  "Quick Save",        "Save slot 0 RAM + overlay snapshot",   "F5 / Select+R1",    "F5 / Select+R1",    false},
+            {"fastfwd",    "Fast-Forward",      "Toggle speed multiplier",              "F8 / Select+R3",    "F8 / Select+R3",    false},
+            {"quickload",  "Quick Load",        "Restore slot 0 RAM + overlay snapshot","F9 / Select+L1",    "F9 / Select+L1",    false},
             {"fullscreen", "Toggle Fullscreen", "Switch Windowed / Borderless",         "F11", "F11", false},
         };
         if (GolemOverlay_IsBugReportingEnabled()) {
