@@ -1,6 +1,6 @@
 {
-    "version":  "1.0.28",
-    "updatedUtc":  "2026-12-19T22:58:47.9955968Z",
-    "notes":  "Tighten Golem F1 overlay focus highlight 1:1 with widget borders.",
-    "contentHash":  "4857329d63610e25"
+  "version": "1.0.30",
+  "updatedUtc": "2026-12-20T03:53:22.8871392Z",
+  "notes": "Tighten Golem F1 overlay focus highlight 1:1 with widget borders.",
+  "contentHash": "44518da74a7c2d18"
 }
