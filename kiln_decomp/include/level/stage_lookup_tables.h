@@ -149,9 +149,9 @@ typedef enum PakNameEntryStep {
     PAK_NAME_STEP_ADVANCE = 4
 } PakNameEntryStep;
 
-typedef struct StageMenuOverlayNode {
-    struct StageMenuOverlayNode *next;
-    struct StageMenuOverlayNode *prev;
+typedef struct StageTableOverlayNode {
+    struct StageTableOverlayNode *next;
+    struct StageTableOverlayNode *prev;
     u32 pad_08[2];
     s32 color_rgba;
     s32 pos_y_or_flags;
@@ -163,16 +163,16 @@ typedef struct StageMenuOverlayNode {
     u16 default_width;
     s16 width;
     u32 style_flags;
-} StageMenuOverlayNode;
+} StageTableOverlayNode;
 
 typedef struct StageMenuOverlayPair {
-    StageMenuOverlayNode *left;
-    StageMenuOverlayNode *right;
+    StageTableOverlayNode *left;
+    StageTableOverlayNode *right;
 } StageMenuOverlayPair;
 
 typedef struct StageMenuBriefingTriple {
-    StageMenuOverlayNode *left;
-    StageMenuOverlayNode *right;
+    StageTableOverlayNode *left;
+    StageTableOverlayNode *right;
     u32 pad_08;
 } StageMenuBriefingTriple;
 
@@ -188,7 +188,7 @@ typedef struct StageMenuWidget {
     u16 text_id;
     u16 pad_02;
     StageMenuWidgetActionFn on_update;
-    StageMenuOverlayNode *overlay;
+    StageTableOverlayNode *overlay;
     u16 flags;
     u16 pad_0E;
     void *data_ptr;
@@ -214,7 +214,7 @@ typedef struct StageMenuPage {
 } StageMenuPage;
 
 typedef struct StageMenuContext {
-    StageMenuOverlayNode *root_overlay;
+    StageTableOverlayNode *root_overlay;
     u32 pad_04;
     u8 cursor_dirty;
     u8 pad_09[3];
@@ -223,7 +223,7 @@ typedef struct StageMenuContext {
     u16 page_id;
     u16 return_page_id;
     StageMenuWidget *active_widget;
-    StageMenuOverlayNode *cursor_overlay;
+    StageTableOverlayNode *cursor_overlay;
     void *backdrop_actor;
     u32 pad_24;
     u8 repeat_delay;
@@ -377,7 +377,7 @@ typedef struct StageMpOptionGroupDesc {
 typedef struct StageSelectTextEntry {
     StageMenuWidget *widgets_base;
     StageMenuWidget *selected_widget;
-    StageMenuOverlayNode *cursor_overlay;
+    StageTableOverlayNode *cursor_overlay;
     u8 pad_0C;
     u8 edit_active;
     u8 pad_0E;
@@ -497,56 +497,56 @@ static inline PakVirtualKeyboardCtx *StageMenu_GetVirtualKeyboardCtx(void) {
     return (PakVirtualKeyboardCtx *)(uintptr_t)&gStageMenu_VirtualKeyboardCtx;
 }
 
-static inline StageMenuOverlayNode *StageMenu_GetPrimaryOverlay(void) {
-    return (StageMenuOverlayNode *)(uintptr_t)gStageMenu_PrimaryOverlay;
+static inline StageTableOverlayNode *StageMenu_GetPrimaryOverlay(void) {
+    return (StageTableOverlayNode *)(uintptr_t)gStageMenu_PrimaryOverlay;
 }
 
-static inline void StageMenu_SetPrimaryOverlay(StageMenuOverlayNode *node) {
+static inline void StageMenu_SetPrimaryOverlay(StageTableOverlayNode *node) {
     gStageMenu_PrimaryOverlay = (u32)(uintptr_t)node;
 }
 
-static inline StageMenuOverlayNode *StageMenu_GetSecondaryOverlay(void) {
-    return (StageMenuOverlayNode *)(uintptr_t)gStageMenu_SecondaryOverlay;
+static inline StageTableOverlayNode *StageMenu_GetSecondaryOverlay(void) {
+    return (StageTableOverlayNode *)(uintptr_t)gStageMenu_SecondaryOverlay;
 }
 
-static inline void StageMenu_SetSecondaryOverlay(StageMenuOverlayNode *node) {
+static inline void StageMenu_SetSecondaryOverlay(StageTableOverlayNode *node) {
     gStageMenu_SecondaryOverlay = (u32)(uintptr_t)node;
 }
 
-static inline StageMenuOverlayNode *StageMenu_GetOverlayTextSlot(void) {
-    return (StageMenuOverlayNode *)(uintptr_t)gStageMenu_OverlayTextSlot;
+static inline StageTableOverlayNode *StageMenu_GetOverlayTextSlot(void) {
+    return (StageTableOverlayNode *)(uintptr_t)gStageMenu_OverlayTextSlot;
 }
 
-static inline void StageMenu_SetOverlayTextSlot(StageMenuOverlayNode *node) {
+static inline void StageMenu_SetOverlayTextSlot(StageTableOverlayNode *node) {
     gStageMenu_OverlayTextSlot = (u32)(uintptr_t)node;
 }
 
-static inline StageMenuOverlayNode *StageMenu_GetPakHeaderPrimary(void) {
-    return (StageMenuOverlayNode *)(uintptr_t)gStageMenu_PakHeaderPrimary;
+static inline StageTableOverlayNode *StageMenu_GetPakHeaderPrimary(void) {
+    return (StageTableOverlayNode *)(uintptr_t)gStageMenu_PakHeaderPrimary;
 }
 
-static inline void StageMenu_SetPakHeaderPrimary(StageMenuOverlayNode *node) {
+static inline void StageMenu_SetPakHeaderPrimary(StageTableOverlayNode *node) {
     gStageMenu_PakHeaderPrimary = (u32)(uintptr_t)node;
 }
 
-static inline StageMenuOverlayNode *StageMenu_GetPakHeaderSecondary(void) {
-    return (StageMenuOverlayNode *)(uintptr_t)gStageMenu_PakHeaderSecondary;
+static inline StageTableOverlayNode *StageMenu_GetPakHeaderSecondary(void) {
+    return (StageTableOverlayNode *)(uintptr_t)gStageMenu_PakHeaderSecondary;
 }
 
-static inline void StageMenu_SetPakHeaderSecondary(StageMenuOverlayNode *node) {
+static inline void StageMenu_SetPakHeaderSecondary(StageTableOverlayNode *node) {
     gStageMenu_PakHeaderSecondary = (u32)(uintptr_t)node;
 }
 
-static inline StageMenuOverlayNode **StageMenu_GetOverlayLayerTable(void) {
-    return (StageMenuOverlayNode **)(uintptr_t)&gCore_StageOptionOverlays;
+static inline StageTableOverlayNode **StageMenu_GetOverlayLayerTable(void) {
+    return (StageTableOverlayNode **)(uintptr_t)&gCore_StageOptionOverlays;
 }
 
-static inline StageMenuOverlayNode **StageMenu_GetMpRuleOverlayTable(void) {
-    return (StageMenuOverlayNode **)(uintptr_t)&gStageMenu_MpRuleOverlayTable;
+static inline StageTableOverlayNode **StageMenu_GetMpRuleOverlayTable(void) {
+    return (StageTableOverlayNode **)(uintptr_t)&gStageMenu_MpRuleOverlayTable;
 }
 
-static inline StageMenuOverlayNode **StageMenu_GetMpWeaponOverlayTable(void) {
-    return (StageMenuOverlayNode **)(uintptr_t)&gStageMenu_MpWeaponOverlayTable;
+static inline StageTableOverlayNode **StageMenu_GetMpWeaponOverlayTable(void) {
+    return (StageTableOverlayNode **)(uintptr_t)&gStageMenu_MpWeaponOverlayTable;
 }
 
 static inline StageMenuOverlayPair *StageMenu_GetPakSlotPairs(void) {
@@ -565,11 +565,11 @@ static inline StageMenuOverlayPair *StageMenu_GetBriefingSummaryPair(void) {
     return (StageMenuOverlayPair *)(uintptr_t)&gStageMenu_BriefingSummaryPair;
 }
 
-static inline StageMenuOverlayNode *StageMenu_GetBriefingSummaryLabel(void) {
-    return (StageMenuOverlayNode *)(uintptr_t)gStageMenu_BriefingSummaryLabel;
+static inline StageTableOverlayNode *StageMenu_GetBriefingSummaryLabel(void) {
+    return (StageTableOverlayNode *)(uintptr_t)gStageMenu_BriefingSummaryLabel;
 }
 
-static inline void StageMenu_SetBriefingSummaryLabel(StageMenuOverlayNode *node) {
+static inline void StageMenu_SetBriefingSummaryLabel(StageTableOverlayNode *node) {
     gStageMenu_BriefingSummaryLabel = (u32)(uintptr_t)node;
 }
 
@@ -762,19 +762,19 @@ static inline u32 StageMenu_PackWidgetStyleParam(s32 value, s32 base_bits) {
     return (u32)(((value & 0xFFFF) << 16) | base_bits);
 }
 
-static inline void StageMenu_OverlaySetBlendBits(StageMenuOverlayNode *node, u32 blend_bits) {
+static inline void StageMenu_OverlaySetBlendBits(StageTableOverlayNode *node, u32 blend_bits) {
     node->style_flags = (node->style_flags & ~0xFCU) | (blend_bits & 0xFCU);
 }
 
-static inline void StageMenu_OverlaySetColorWithAlpha(StageMenuOverlayNode *node, s32 base_color, u8 alpha) {
+static inline void StageMenu_OverlaySetColorWithAlpha(StageTableOverlayNode *node, s32 base_color, u8 alpha) {
     node->color_rgba = (s32)(((u32)base_color & ~0xFFU) | alpha);
 }
 
-static inline void StageMenu_OverlaySetByte28(StageMenuOverlayNode *node, u8 top_byte) {
+static inline void StageMenu_OverlaySetByte28(StageTableOverlayNode *node, u8 top_byte) {
     node->style_flags = (node->style_flags & ~0xFF000000U) | ((u32)top_byte << 24);
 }
 
-static inline void StageMenu_OverlaySetByte29(StageMenuOverlayNode *node, s8 byte29) {
+static inline void StageMenu_OverlaySetByte29(StageTableOverlayNode *node, s8 byte29) {
     node->style_flags = (node->style_flags & ~0x00FF0000U) | ((u32)(u8)byte29 << 16);
 }
 
@@ -808,16 +808,16 @@ static inline StageMenuOverlayPair *StageMenu_GetPairFromRow(const StageMenuList
     return (StageMenuOverlayPair *)row->item_ptr;
 }
 
-static inline StageMenuOverlayNode *StageMenu_GetNodeFromRow(const StageMenuListRow *row) {
-    return (StageMenuOverlayNode *)row->item_ptr;
+static inline StageTableOverlayNode *StageMenu_GetNodeFromRow(const StageMenuListRow *row) {
+    return (StageTableOverlayNode *)row->item_ptr;
 }
 
 static inline StageMenuOverlayPair *StageMenu_GetPairFromPtrSlot(void **slot_ptr) {
     return (StageMenuOverlayPair *)(*slot_ptr);
 }
 
-static inline StageMenuOverlayNode *StageMenu_GetNodeFromS32Slot(s32 *slot_ptr) {
-    return (StageMenuOverlayNode *)(uintptr_t)(u32)(*slot_ptr);
+static inline StageTableOverlayNode *StageMenu_GetNodeFromS32Slot(s32 *slot_ptr) {
+    return (StageTableOverlayNode *)(uintptr_t)(u32)(*slot_ptr);
 }
 
 static inline StageMenuListRow *StageMenu_GetRowFromEntry(s32 raw_entry) {

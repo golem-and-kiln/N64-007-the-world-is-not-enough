@@ -325,7 +325,7 @@ void Camera_RenderSceneForViewport(void *camera, s32 viewport_flags) {
     gCamera_RenderSceneForViewport_Counter += 1U;
 
     if (cam->current_room != NULL) {
-        RenderFrameContext *frame = Camera_GetFrameContext();
+        CameraFrameContext *frame = Camera_GetFrameContext();
         f32 view_bounds[4];
         void *room_root = cam->current_room;
         GbiCmd *dl;
@@ -434,7 +434,7 @@ void Camera_RenderSceneForViewport(void *camera, s32 viewport_flags) {
 }
 
 void Camera_BindWorldProjection(void) {
-    RenderFrameContext *frame = Camera_GetFrameContext();
+    CameraFrameContext *frame = Camera_GetFrameContext();
     GbiCmd *dl = Camera_AllocMainDlCmd(4U);
     s32 vp_idx = gCamera_BindSkyProjection_State;
 
@@ -449,7 +449,7 @@ void Camera_BindWorldProjection(void) {
 }
 
 void Camera_BindOrthoProjection(void) {
-    RenderFrameContext *frame = Camera_GetFrameContext();
+    CameraFrameContext *frame = Camera_GetFrameContext();
     GbiCmd *dl = Camera_AllocMainDlCmd(4U);
     s32 vp_idx = gCamera_BindSkyProjection_State;
 
@@ -464,7 +464,7 @@ void Camera_BindOrthoProjection(void) {
 }
 
 void Camera_BindSkyProjection(void) {
-    RenderFrameContext *frame = Camera_GetFrameContext();
+    CameraFrameContext *frame = Camera_GetFrameContext();
     GbiCmd *dl = Camera_AllocMainDlCmd(4U);
     s32 vp_idx = gCamera_BindSkyProjection_State;
 
@@ -480,7 +480,7 @@ void Camera_BindSkyProjection(void) {
 
 void Camera_PushClippedModelMatrix(void *actor, f32 scale) {
     CameraContext *cam = actor;
-    RenderFrameContext *frame = Camera_GetFrameContext();
+    CameraFrameContext *frame = Camera_GetFrameContext();
     s32 vp_idx = gCamera_BindSkyProjection_State;
     GbiCmd *dl = Camera_AllocMainDlCmd(1U);
 
@@ -508,7 +508,7 @@ void Camera_PushClippedModelMatrix(void *actor, f32 scale) {
 }
 
 void Camera_BindHudProjection(void) {
-    RenderFrameContext *frame = Camera_GetFrameContext();
+    CameraFrameContext *frame = Camera_GetFrameContext();
     GbiCmd *dl = Camera_AllocMainDlCmd(4U);
     s32 vp_idx = gCamera_BindSkyProjection_State;
 

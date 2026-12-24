@@ -27,10 +27,10 @@
     "PC Port"
   ],
   "collection_id": null,
-  "vanilla_path": "<path/to/pc> port\\007 The World Is Not Enough",
-  "modded_path": "<path/to/pc> port\\007 The World Is Not Enough",
+  "vanilla_path": "R:\\Golem\\pc port\\007 The World Is Not Enough",
+  "modded_path": "R:\\Golem\\pc port\\007 The World Is Not Enough",
   "workshop_path": "./mods",
-  "decomp_path": "<path/to/007> The World Is Not Enough\\decomp",
+  "decomp_path": "R:\\Golem\\semantic\\007 The World Is Not Enough\\decomp",
   "exe_relative_path": "out/TwinePort.exe",
   "use_hardlinks": false,
   "preserve_paths": [
@@ -51,7 +51,7 @@
   "community_port_id": null,
   "mod_approach": "source_fork",
   "upstream_port_url": null,
-  "port_source_path": "<path/to/pc> port\\007 The World Is Not Enough",
+  "port_source_path": "R:\\Golem\\pc port\\007 The World Is Not Enough",
   "reference_sdk_path": null,
   "updated_at_utc": "2026-12-07T15:53:49.9579822Z"
 }

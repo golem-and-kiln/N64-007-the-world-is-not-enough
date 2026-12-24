@@ -4,7 +4,7 @@
 #include "level/stage_lookup_tables.h"
 
 void Menu_OpenMultiplayerRulesList(void) {
-    StageMenuOverlayNode **rule_overlays = StageMenu_GetMpRuleOverlayTable();
+    StageTableOverlayNode **rule_overlays = StageMenu_GetMpRuleOverlayTable();
     void *title_widget = StageLookup_FindEntry(&gMenu_OpenMultiplayerRulesList_Block_1, 0x4000);
     u8 slot_idx = gStageMenu_ResetGlobalState_Buffer_1[0];
     s16 *char_sel = StageMenu_GetMpCharacterSelection();
@@ -225,7 +225,7 @@ void Menu_UpdateAudioVolumeSliders(void) {
     StageMenu_HandleNavigationInput();
     if (menu_ctx->dirty_flag != 0U) {
         StageMenuWidget *active = menu_ctx->active_widget;
-        StageMenuOverlayNode *slider_bar = active[1].overlay;
+        StageTableOverlayNode *slider_bar = active[1].overlay;
 
         if (slider_bar != NULL) {
             slider_bar->width = (s16)(((*StageMenu_WidgetGetDataAsU8Ptr(active)) * active[1].param) + 2);
@@ -271,7 +271,7 @@ void Menu_OpenControllerLayout(void) {
     StageMenuContext *menu_ctx = StageMenu_GetContext();
     StagePlayerConfigSlot *player_slots = StageMenu_GetPlayerConfigSlots();
     StageMenuBootConfig *boot_cfg = StageMenu_GetBootConfig();
-    StageMenuOverlayNode **layer_overlays = StageMenu_GetOverlayLayerTable();
+    StageTableOverlayNode **layer_overlays = StageMenu_GetOverlayLayerTable();
     StageMenuWidget *layout_widgets = StageLookup_FindEntry(menu_ctx->current_page, 0x4000);
 
     if (layout_widgets != NULL) {
@@ -522,8 +522,8 @@ void Menu_DrawArenaRow(void *row_data, void *unused_ptr) {
     StageMenuContext *menu_ctx = StageMenu_GetContext();
 
     if (pair != NULL) {
-        StageMenuOverlayNode *right = pair->right;
-        StageMenuOverlayNode *left = pair->left;
+        StageTableOverlayNode *right = pair->right;
+        StageTableOverlayNode *left = pair->left;
 
         if (right != NULL) {
             u32 blend_bits;
@@ -651,7 +651,7 @@ void Menu_TickSelectionList(void) {
 
 void Menu_DrawControlDiagramRow(void *row_data, s32 visible_flag, s32 selected_flag) {
     StageMenuListRow *row = row_data;
-    StageMenuOverlayNode *overlay = StageMenu_GetNodeFromRow(row);
+    StageTableOverlayNode *overlay = StageMenu_GetNodeFromRow(row);
     StageMenuContext *menu_ctx = StageMenu_GetContext();
     s32 base_color;
     u32 blend_bits;
@@ -702,8 +702,8 @@ void Menu_DrawToggleRow(void *row_data, s32 highlight_flag) {
     StageMenuContext *menu_ctx = StageMenu_GetContext();
     StagePlayerConfigSlot *player_slots = StageMenu_GetPlayerConfigSlots();
     StageMenuOverlayPair *pair;
-    StageMenuOverlayNode *left;
-    StageMenuOverlayNode *right;
+    StageTableOverlayNode *left;
+    StageTableOverlayNode *right;
     u32 blend_bits;
     s32 color_val;
 
@@ -861,7 +861,7 @@ void Menu_OpenMissionBriefing(void) {
         OverlayElement_SetupSecondary(gMenu_OpenMainFrontend_Buffer_1[0], 0x4CU, 0x69U, 0x98U, 0x5AU);
 
         if (gGame_MainLoopTick_Buffer_1[0] != 0U) {
-            StageMenuOverlayNode *winner_label;
+            StageTableOverlayNode *winner_label;
 
             summary_pair->left = NULL;
             winner_label = OverlayElement_AllocAndInsert((s32)gMenu_OpenMainFrontend_Buffer_1[0]);
@@ -890,8 +890,8 @@ void Menu_OpenMissionBriefing(void) {
 
                 if (player_slots[remapped].team_index == 0U) {
                     s32 cur_slot = row_slot & 0xFFFF;
-                    StageMenuOverlayNode *left = OverlayElement_AllocAndInsert((s32)gMenu_OpenMainFrontend_Buffer_1[0]);
-                    StageMenuOverlayNode *right = OverlayElement_AllocAndInsert((s32)gMenu_OpenMainFrontend_Buffer_1[0]);
+                    StageTableOverlayNode *left = OverlayElement_AllocAndInsert((s32)gMenu_OpenMainFrontend_Buffer_1[0]);
+                    StageTableOverlayNode *right = OverlayElement_AllocAndInsert((s32)gMenu_OpenMainFrontend_Buffer_1[0]);
 
                     triples[cur_slot].left = left;
                     triples[cur_slot].right = right;
@@ -928,8 +928,8 @@ void Menu_OpenMissionBriefing(void) {
 
                 if (player_slots[remapped].team_index == 1U) {
                     s32 cur_slot = row_slot & 0xFFFF;
-                    StageMenuOverlayNode *left = OverlayElement_AllocAndInsert((s32)gMenu_OpenMainFrontend_Buffer_1[0]);
-                    StageMenuOverlayNode *right = OverlayElement_AllocAndInsert((s32)gMenu_OpenMainFrontend_Buffer_1[0]);
+                    StageTableOverlayNode *left = OverlayElement_AllocAndInsert((s32)gMenu_OpenMainFrontend_Buffer_1[0]);
+                    StageTableOverlayNode *right = OverlayElement_AllocAndInsert((s32)gMenu_OpenMainFrontend_Buffer_1[0]);
 
                     triples[cur_slot].left = left;
                     triples[cur_slot].right = right;
@@ -950,8 +950,8 @@ void Menu_OpenMissionBriefing(void) {
         } else {
             for (i = 0; i < gHud_DrawRadarAndMarkers_State; i++) {
                 u16 remapped = (u16)(TwineStageLookup_RemapIndex((u16)i) & 0xFFFFU);
-                StageMenuOverlayNode *left = OverlayElement_AllocAndInsert((s32)gMenu_OpenMainFrontend_Buffer_1[0]);
-                StageMenuOverlayNode *right = OverlayElement_AllocAndInsert((s32)gMenu_OpenMainFrontend_Buffer_1[0]);
+                StageTableOverlayNode *left = OverlayElement_AllocAndInsert((s32)gMenu_OpenMainFrontend_Buffer_1[0]);
+                StageTableOverlayNode *right = OverlayElement_AllocAndInsert((s32)gMenu_OpenMainFrontend_Buffer_1[0]);
 
                 triples[i].left = left;
                 triples[i].right = right;

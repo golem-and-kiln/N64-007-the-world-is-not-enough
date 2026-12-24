@@ -303,7 +303,7 @@ typedef struct CameraContext {
 } CameraContext;
 
 /* Per-frame render buffer & matrix pool context (gCamera_FrameContext) */
-typedef struct RenderFrameContext {
+typedef struct CameraFrameContext {
     N64Mtx sky_mtx[6];
     N64Mtx view_mtx[6];
     N64Viewport world_vp[6];
@@ -323,7 +323,7 @@ typedef struct RenderFrameContext {
     u32 overlay_pre_dl;
     u8 pad_1B6C[0x104];
     u32 overlay_post_dl;
-} RenderFrameContext;
+} CameraFrameContext;
 
 /* HUD sprite / text element */
 typedef struct HudSpriteElem {
@@ -513,8 +513,8 @@ static inline u32 Camera_K0ToPhys(const void *ptr) {
     return (u32)((uintptr_t)ptr - 0x80000000U);
 }
 
-static inline RenderFrameContext *Camera_GetFrameContext(void) {
-    return (RenderFrameContext *)(uintptr_t)gCamera_FrameContext;
+static inline CameraFrameContext *Camera_GetFrameContext(void) {
+    return (CameraFrameContext *)(uintptr_t)gCamera_FrameContext;
 }
 
 static inline CameraPlayerState *Camera_GetPlayerState(void) {

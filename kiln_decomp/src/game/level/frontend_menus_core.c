@@ -280,8 +280,8 @@ void Menu_FormatOptionToggleRow(void *row_data, s32 visible_flag, s32 selected_f
     StageMenuListRow *row = row_data;
     StageMenuOverlayPair *pair = StageMenu_GetPairFromRow(row);
     StageMenuContext *menu_ctx = StageMenu_GetContext();
-    StageMenuOverlayNode *left = pair->left;
-    StageMenuOverlayNode *right;
+    StageTableOverlayNode *left = pair->left;
+    StageTableOverlayNode *right;
     StagePlayerConfigSlot *player_slots = StageMenu_GetPlayerConfigSlots();
     s32 label_color;
     s32 value_color;
@@ -336,8 +336,8 @@ void Menu_FormatObjectiveSummaryRow(void *row_data, s32 visible_flag, s32 select
     StageMenuListRow *row = row_data;
     StageMenuOverlayPair *pair = StageMenu_GetPairFromRow(row);
     StageMenuContext *menu_ctx = StageMenu_GetContext();
-    StageMenuOverlayNode *left = pair->left;
-    StageMenuOverlayNode *right;
+    StageTableOverlayNode *left = pair->left;
+    StageTableOverlayNode *right;
     StagePlayerConfigSlot *player_slots = StageMenu_GetPlayerConfigSlots();
     s32 label_color;
     s32 value_color;
@@ -603,7 +603,7 @@ void Menu_OpenPauseRoot(void) {
     StageMenuContext *menu_ctx = StageMenu_GetContext();
     StagePlayerConfigSlot *player_slots = StageMenu_GetPlayerConfigSlots();
     StagePlayerProfile *profiles = StageMenu_GetPlayerProfiles();
-    StageMenuOverlayNode **layer_overlays = StageMenu_GetOverlayLayerTable();
+    StageTableOverlayNode **layer_overlays = StageMenu_GetOverlayLayerTable();
     StageMenuWidget *w_autoaim = TwineStageLookup_FindPayload(&gMenu_OpenPauseRoot_Block_1, 0x78U);
     StageMenuWidget *w_invert = TwineStageLookup_FindPayload(&gMenu_OpenPauseRoot_Block_1, 0x79U);
     StageMenuWidget *w_lookahead = TwineStageLookup_FindPayload(&gMenu_OpenPauseRoot_Block_1, 0x7AU);

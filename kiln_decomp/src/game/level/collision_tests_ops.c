@@ -10,7 +10,7 @@ s32 Collision_LineOfSightTest(void * start_room, f32 * start_pos, void * end_pos
     Vec3f * out_ceiling_pos = end_pos;
     RoomNeighborNode * neighbor;
     WorldActor * actor_list;
-    RoomStaticProp * prop;
+    PortalStaticProp * prop;
     Vec3f local_hit_offset;
     Vec3f ray_end;
     f32 best_dist = radius;
@@ -122,7 +122,7 @@ s32 Collision_RaycastWorldFiltered(
     while (cur_room != NULL) {
         RoomNeighborNode * neighbor = (cur_room->mesh_hdr != NULL) ? cur_room->mesh_hdr->neighbor_rooms : NULL;
         WorldActor * actor_list = cur_room->actors_head;
-        RoomStaticProp * prop;
+        PortalStaticProp * prop;
 
         while (actor_list != NULL) {
             WorldActor * actor = actor_list;
@@ -484,7 +484,7 @@ s32 Collision_SweepRoomGeometry(
     RoomNeighborNode * neighbor;
     WorldActor * actor_list;
     WorldRoom * list_owner;
-    RoomStaticProp * prop;
+    PortalStaticProp * prop;
     f32 best_t = radius;
 
     test_fn_u.raw = tri_test_fn;
@@ -712,7 +712,7 @@ s32 Collision_FindFloorBelowPoint(void * room, f32 * origin, void * dir, f32 ste
     Vec3f * ray_dir = dir;
     Vec3f seg_end;
     Vec3f hit_pos;
-    RoomStaticProp * prop;
+    PortalStaticProp * prop;
     f32 best_dist = 175.0f;
 
     seg_end.x = origin[0] + (ray_dir->x * step_dist);

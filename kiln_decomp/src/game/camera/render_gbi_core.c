@@ -775,7 +775,7 @@ void Render_SetCycleType(void *unused_ctx, s32 cycle_mode) {
 }
 
 void Render_BeginFrameMatrices(void) {
-    RenderFrameContext *frame = Camera_GetFrameContext();
+    CameraFrameContext *frame = Camera_GetFrameContext();
     N64Mtx *mtx0;
     N64Mtx *mtx1;
     N64Mtx *tmp_mtx = Camera_GetScratchN64Matrix();

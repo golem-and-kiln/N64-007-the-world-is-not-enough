@@ -9,9 +9,9 @@ void Projectile_StepFlight(WorldActor * proj_actor, ProjectileState * proj) {
     f32 best_hit_dist = 32768.0f;
     s32 hit_kind = 0;
     WorldActor * hit_target = NULL;
-    RoomStaticProp * hit_prop_1 = NULL;
+    PortalStaticProp * hit_prop_1 = NULL;
     WorldActor * hit_actor_1 = NULL;
-    RoomStaticProp * hit_prop_2 = NULL;
+    PortalStaticProp * hit_prop_2 = NULL;
     WorldActor * hit_actor_2 = NULL;
     WorldRoom * portal_room = NULL;
     RoomNeighborNode * portal_decal = NULL;

@@ -154,7 +154,7 @@ s32 Collision_ResolveSphereSlide(
 
     while (cur_room != NULL) {
         WorldActor * actor = cur_room->actors_head;
-        RoomStaticProp * prop;
+        PortalStaticProp * prop;
 
         cur_room->mesh_hdr->frame_stamp = stamp;
 
@@ -388,7 +388,7 @@ static s32 Collision_MoveSlideInternal(
 
     while (cur_room != NULL) {
         WorldActor * other = cur_room->actors_head;
-        RoomStaticProp * prop;
+        PortalStaticProp * prop;
 
         cur_room->mesh_hdr->frame_stamp = stamp;
 

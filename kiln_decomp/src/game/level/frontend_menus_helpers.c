@@ -155,7 +155,7 @@ void Menu_SetWidgetFocusState(void *widget, u16 focus_state) {
     s32 *palette = StageMenu_GetPaletteColors();
 
     if (w != NULL) {
-        StageMenuOverlayNode *overlay = w->overlay;
+        StageTableOverlayNode *overlay = w->overlay;
         u16 updated_flags = (u16)((w->flags & 0xFFF0U) | focus_state);
 
         w->flags = updated_flags;

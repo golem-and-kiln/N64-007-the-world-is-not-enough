@@ -18,7 +18,7 @@ void Surface_SpawnExplosionSparks(f32 damage, void * actor, void * hit_pos) {
         cursor.room = cur_room;
 
         while (cursor.prop != NULL) {
-            RoomStaticProp * prop = cursor.prop;
+            PortalStaticProp * prop = cursor.prop;
 
             if (((prop->flags & 0x2U) != 0U) &&
                 (Vec3_DistanceApprox(hit_pos, &prop->origin) < damage) &&
@@ -177,7 +177,7 @@ void Surface_ApplyHitImpact(
 void Surface_DamageProp(void * room, void ** prop, void * hit_pos, f32 damage, void * attacker) {
     WorldRoom * cur_room = room;
     void * prop_ptr = prop;
-    RoomStaticProp * target_prop = prop_ptr;
+    PortalStaticProp * target_prop = prop_ptr;
 
     if ((target_prop->flags & 0x300000U) == 0U) {
         return;
@@ -258,7 +258,7 @@ void Surface_PropagateBlastDamage(void * origin_actor, void * attacker) {
     WorldRoom * cur_room = origin->room;
     f32 best_actor_dist = 4.0f;
     f32 best_prop_dist = 4.0f;
-    RoomStaticProp * best_prop = NULL;
+    PortalStaticProp * best_prop = NULL;
     WorldActor * best_actor = NULL;
     RoomNeighborNode * neighbor;
 
@@ -284,7 +284,7 @@ void Surface_PropagateBlastDamage(void * origin_actor, void * attacker) {
 
         cursor.room = cur_room;
         while (cursor.prop != NULL) {
-            RoomStaticProp * prop = cursor.prop;
+            PortalStaticProp * prop = cursor.prop;
             if ((prop->flags & 0x100000U) != 0U) {
                 f32 dist = Vec3_DistanceApprox(attacker, &prop->pos);
                 if (dist < best_prop_dist) {
@@ -343,7 +343,7 @@ void * Surface_ResolveBulletImpact(
     node = cur_room->mesh_hdr->neighbor_rooms;
     while (node != NULL) {
         WorldRoom * neighbor_room = node->room;
-        RoomStaticProp * prop = node->bounds_prop;
+        PortalStaticProp * prop = node->bounds_prop;
 
         if (neighbor_room->mesh_hdr->frame_stamp != gCamera_RenderSceneForViewport_Counter) {
             RoomStaticPropDef * prop_def = prop->prop_def;

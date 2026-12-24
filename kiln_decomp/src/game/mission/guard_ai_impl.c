@@ -4,7 +4,7 @@
 #include "mission/mission_and_effects.h"
 
 
-s32 GuardAI_StepMainState(MissionActor *guard, RoomNode *room, s32 *advance_flag_out) {
+s32 GuardAI_StepMainState(MissionActor *guard, MissionRoomNode *room, s32 *advance_flag_out) {
     GuardAiState *ai = guard->ai;
     MissionActor *player = Mission_GetPlayerActor();
 

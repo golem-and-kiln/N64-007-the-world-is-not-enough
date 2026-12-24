@@ -440,7 +440,7 @@ typedef struct TwinePropAudioData {
     u8 sound_type;
 } TwinePropAudioData;
 
-typedef struct TwineGuardExt {
+typedef struct MathTwineGuardExt {
     u8 pad_00[0x18];
     Vec3f target_pos;
     u8 pad_24[0x3C];
@@ -450,14 +450,14 @@ typedef struct TwineGuardExt {
     u32 behavior_flags;
     u8 pad_8C[0xF7];
     s8 controller_port;
-} TwineGuardExt;
+} MathTwineGuardExt;
 
 typedef struct TwinePlayerActor {
     u8 pad_00[0x24];
     Vec3f pos;
     u8 pad_30[0x38];
     void **light_ctx_ptr;
-    TwineGuardExt *ext_data;
+    MathTwineGuardExt *ext_data;
 } TwinePlayerActor;
 
 typedef struct TwineLoopSoundState {

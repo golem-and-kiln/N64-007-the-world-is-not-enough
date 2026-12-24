@@ -12,8 +12,8 @@ If you are using Golem:
 
 If you are NOT using Golem (Standalone Usage):
   Drop your own lawfully dumped retail 007: The World Is Not Enough (Nintendo 64) file
-  (.z64, .v64, or .n64) directly into this "drop rom here" folder, then launch
-  TwinePort.exe.
+  (.z64, .v64, or .n64) directly into this "drop rom here" folder, then
+  launch TwinePort.exe.
 
 The port will automatically find your retail image inside this folder
 (regardless of filename) and read it strictly read-only without

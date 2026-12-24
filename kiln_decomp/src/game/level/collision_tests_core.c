@@ -373,7 +373,7 @@ static f32 Collision_ClosestPointOnTriangleSq(Vec3f * point, Vec3f * v0, Vec3f *
     return min_d;
 }
 
-void Collision_ApplyPropConveyorDelta(RoomStaticProp * prop, Vec3f * out_delta) {
+void Collision_ApplyPropConveyorDelta(PortalStaticProp * prop, Vec3f * out_delta) {
     if (prop == NULL) {
         return;
     }
@@ -557,7 +557,7 @@ s32 Collision_RaycastWorldAndActors(
     while (cur_room != NULL) {
         RoomNeighborNode * neighbor = (cur_room->mesh_hdr != NULL) ? cur_room->mesh_hdr->neighbor_rooms : NULL;
         WorldActor * actor_list = cur_room->actors_head;
-        RoomStaticProp * prop;
+        PortalStaticProp * prop;
 
         while (actor_list != NULL) {
             WorldActor * actor = actor_list;
@@ -759,7 +759,7 @@ s32 Collision_RaycastWorldAndActors(
 }
 
 s32 Collision_TestPropStaticSegment(
-    RoomStaticProp * prop,
+    PortalStaticProp * prop,
     f32 * start_pos,
     Vec3f * ray_end,
     f32 dir_y_sign,
@@ -882,7 +882,7 @@ s32 Collision_RaycastActors(
     Vec3f * out_rot_delta = out_normal;
     RoomNeighborNode * neighbor;
     WorldActor * actor_list;
-    RoomStaticProp * prop;
+    PortalStaticProp * prop;
     Vec3f local_hit_offset;
     Vec3f ray_end;
     f32 best_dist = radius;

@@ -223,7 +223,7 @@ s32 AudioApi_PauseAllAudio(void) {
 
 void AudioApi_SetSfxBusState(s32 sfx_id, s8 state) {
     if (gAudioDriver_IsInitializedFlag[0] != 0U) {
-        AudioMapEntry *entry;
+        VoiceAudioMapEntry *entry;
 
         TwineEngineLock_Acquire();
         entry = AudioBank_LookupMapEntry((s16)(sfx_id & 0xFFFF));

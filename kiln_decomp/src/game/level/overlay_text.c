@@ -13,7 +13,7 @@ void OverlayText_InitSlot(s32 text_id) {
 }
 
 void OverlayText_SetColorIndex(u8 color_idx) {
-    StageMenuOverlayNode *slot = StageMenu_GetOverlayTextSlot();
+    StageTableOverlayNode *slot = StageMenu_GetOverlayTextSlot();
 
     if (slot != NULL) {
         StageMenu_OverlaySetColorWithAlpha(slot, slot->color_rgba, color_idx);
@@ -21,7 +21,7 @@ void OverlayText_SetColorIndex(u8 color_idx) {
 }
 
 void OverlayText_SetBlendMode(s32 blend_mode) {
-    StageMenuOverlayNode *slot = StageMenu_GetOverlayTextSlot();
+    StageTableOverlayNode *slot = StageMenu_GetOverlayTextSlot();
 
     if (slot != NULL) {
         StageMenu_OverlaySetBlendBits(slot, ((u32)blend_mode & 0x3FU) << 2);
@@ -29,7 +29,7 @@ void OverlayText_SetBlendMode(s32 blend_mode) {
 }
 
 void OverlayText_SetPositionAndAlign(s16 x, s32 y, s8 align) {
-    StageMenuOverlayNode *slot = StageMenu_GetOverlayTextSlot();
+    StageTableOverlayNode *slot = StageMenu_GetOverlayTextSlot();
 
     if (slot != NULL) {
         slot->coord_x = (u16)x;

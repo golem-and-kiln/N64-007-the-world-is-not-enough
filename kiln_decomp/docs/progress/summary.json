@@ -4,7 +4,7 @@
  "platform": "n64",
  "mode": "semantic",
  "verify": "Semantic C99 + Oracle",
- "generated": "2026-12-13",
+ "generated": "2026-12-24",
  "measures": {
   "complete_code": 770732,
   "complete_code_percent": 100.0,
@@ -123,13 +123,14 @@
   "raw_float_constants": 0,
   "local_declarations": 0,
   "local_declarations_in_headers": 0,
+  "local_volatile": 0,
   "total_globals": 2538,
   "named_globals": 2538
  },
  "polish": {
-  "percent": 100.0,
-  "ready": true,
-  "gates_passed": 5,
+  "percent": 80.0,
+  "ready": false,
+  "gates_passed": 4,
   "gates_total": 5,
   "hex_globals": 0,
   "hex_func_refs": 0,
@@ -137,12 +138,33 @@
   "oversized_files": 0,
   "max_file_lines": 1043,
   "c_file_count": 234,
-  "export_ready": true,
-  "export_dir": "<path/to/007-the-world-is-not-enough-decomp>",
+  "export_ready": false,
+  "export_dir": "exports/007-the-world-is-not-enough-decomp",
   "hex_globals_sample": [],
   "shadow_calls": 2700,
   "shadow_mismatches": 0,
   "shadow_verified": true
+ },
+ "standards": {
+  "version": "2026-12-24.1",
+  "refuse_total": 0,
+  "refuse_by_rule": {},
+  "flag_total": 6315,
+  "flag_by_rule": {
+   "todo_fields": 0,
+   "trace_only_overrides": 1717,
+   "untagged_provenance": 4598,
+   "local_volatile": 0,
+   "raw_case_labels": 0,
+   "plain_pointer_casts": 0,
+   "partial_files": 0
+  },
+  "exceptions_applied": 0,
+  "provenance": {
+   "tagged_symbols": 0,
+   "untagged_named_symbols": 4598,
+   "by_source": {}
+  }
  },
  "units": [
   {

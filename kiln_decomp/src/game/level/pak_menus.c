@@ -119,8 +119,8 @@ void PakMenu_DrawFileSlotRow(void *row_data, s32 unused_param, s32 highlight_fla
     StageMenuContext *menu_ctx = StageMenu_GetContext();
 
     if (pair != NULL) {
-        StageMenuOverlayNode *right = pair->right;
-        StageMenuOverlayNode *left = pair->left;
+        StageTableOverlayNode *right = pair->right;
+        StageTableOverlayNode *left = pair->left;
 
         if ((right != NULL) && (left != NULL)) {
             u32 blend_bits = ((unused_param & 0xFF) == 0) ? 0x1CU : 0x0CU;
@@ -235,8 +235,8 @@ void PakMenu_CloseFileManager(void) {
 
 void PakMenu_UpdateFileManagerList(void) {
     StageMenuContext *menu_ctx = StageMenu_GetContext();
-    StageMenuOverlayNode *hdr_secondary = StageMenu_GetPakHeaderSecondary();
-    StageMenuOverlayNode *hdr_primary = StageMenu_GetPakHeaderPrimary();
+    StageTableOverlayNode *hdr_secondary = StageMenu_GetPakHeaderSecondary();
+    StageTableOverlayNode *hdr_primary = StageMenu_GetPakHeaderPrimary();
 
     StageMenu_UpdatePreviewScale(&gPakMenu_OpenFileManager_Block_1);
     if (hdr_secondary != NULL) {
@@ -249,8 +249,8 @@ void PakMenu_UpdateFileManagerList(void) {
 }
 
 void PakMenu_SetSlotHighlight(u16 slot_flags, u16 pos_x, u8 color_idx, s32 show_flag) {
-    StageMenuOverlayNode *hdr_secondary = StageMenu_GetPakHeaderSecondary();
-    StageMenuOverlayNode *hdr_primary = StageMenu_GetPakHeaderPrimary();
+    StageTableOverlayNode *hdr_secondary = StageMenu_GetPakHeaderSecondary();
+    StageTableOverlayNode *hdr_primary = StageMenu_GetPakHeaderPrimary();
 
     if (gPakMenu_DrawFileSlotRow_State_1 != slot_flags) {
         gPakMenu_DrawFileSlotRow_State_1 = slot_flags;
@@ -747,7 +747,7 @@ s32 PakMenu_UpdateVirtualKeyboard(s16 *key_table, s16 mode) {
             switch ((PakVirtualKeyboardMode)vk->active_mode) {
                 case PAK_VK_MODE_PAK_INIT_F:
                     if (gStage_VirtualKeyboardTable != 2U) {
-                        StageMenuOverlayNode *root_overlay = menu_ctx->root_overlay;
+                        StageTableOverlayNode *root_overlay = menu_ctx->root_overlay;
 
                         gStageMenu_HandleMemoryCardResult_Ptr = 2U;
                         if (root_overlay->text_ptr != NULL) {

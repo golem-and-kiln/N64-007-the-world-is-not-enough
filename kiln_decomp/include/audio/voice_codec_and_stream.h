@@ -172,17 +172,17 @@ typedef struct AudioSampleTemp {
     s32 sample_length;
 } AudioSampleTemp;
 
-typedef struct AudioMapEntry {
+typedef struct VoiceAudioMapEntry {
     u16 map_id;
     u8 pad_02[7];
     s8 bus_state;
     u16 pad_0A;
-} AudioMapEntry;
+} VoiceAudioMapEntry;
 
 typedef struct AudioMapGroupReg {
     s16 group_id;
     s16 entry_count;
-    AudioMapEntry *entries;
+    VoiceAudioMapEntry *entries;
 } AudioMapGroupReg;
 
 typedef struct AudioInstrBucket {
@@ -213,14 +213,14 @@ typedef struct AudioSeqCmd {
     u32 w1;
 } AudioSeqCmd;
 
-typedef struct AudioModEntry {
+typedef struct VoiceAudioModEntry {
     u8 ctrl_id;
     u8 param;
     s16 scale;
-} AudioModEntry;
+} VoiceAudioModEntry;
 
 typedef struct AudioModBank {
-    AudioModEntry entries[4];
+    VoiceAudioModEntry entries[4];
     u8 count;
     u8 pad_11;
 } AudioModBank;

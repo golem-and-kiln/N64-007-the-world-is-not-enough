@@ -12,7 +12,7 @@ void Path_EvaluateSplinePoint(void *spline_data, s32 closed_loop, f32 progress) 
 
     if ((closed_loop & 0xFF) != 0) {
         for (i = 0; i < spline->point_count; i++) {
-            RoomNode *room;
+            MissionRoomNode *room;
 
             ray_origin = spline->points[i].pos;
             room = WorldRoom_FindContainingPoint(&ray_origin.x);

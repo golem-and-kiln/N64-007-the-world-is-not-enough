@@ -604,7 +604,7 @@ s32 GuardAI_HasRoomAlertActive(void *guard_ptr) {
 
 s32 GuardAI_FindRoomObstacle(s32 flags, void *guard_ptr) {
     MissionActor *guard = guard_ptr;
-    RoomNode *room = guard->room;
+    MissionRoomNode *room = guard->room;
     MissionActor *cur;
     s32 count = 0;
 
@@ -624,7 +624,7 @@ s32 GuardAI_FindRoomObstacle(s32 flags, void *guard_ptr) {
 
 s32 GuardAI_CheckRoomClearance(s32 flags, void *guard_ptr) {
     MissionActor *guard = guard_ptr;
-    RoomNode *room = guard->room;
+    MissionRoomNode *room = guard->room;
     RoomPortalNode *portal;
     s32 total = 0;
 
@@ -859,7 +859,7 @@ void *GuardAI_SelectCombatTarget(void *guard_ptr) {
     f32 best_dist;
     s32 found;
     u16 stamp;
-    RoomNode *root_room;
+    MissionRoomNode *root_room;
     RoomPortalNode *p1;
 
     if (mode == GUARD_MODE_RIVAL_30) {
@@ -914,7 +914,7 @@ void *GuardAI_SelectCombatTarget(void *guard_ptr) {
         p1 = root_room->room_meta->portals_head;
         while ((p1 != NULL) && !found) {
             if ((p1->portal_flags & 0x2000U) != 0) {
-                RoomNode *r1 = p1->target_room;
+                MissionRoomNode *r1 = p1->target_room;
                 RoomMeta *m1 = r1->room_meta;
 
                 if (m1->visit_stamp != gCamera_RenderSceneForViewport_Counter) {
@@ -927,7 +927,7 @@ void *GuardAI_SelectCombatTarget(void *guard_ptr) {
                     }
                     while ((p2 != NULL) && !found) {
                         if ((p2->portal_flags & 0x2000U) != 0) {
-                            RoomNode *r2 = p2->target_room;
+                            MissionRoomNode *r2 = p2->target_room;
                             RoomMeta *m2 = r2->room_meta;
 
                             if (m2->visit_stamp != gCamera_RenderSceneForViewport_Counter) {
@@ -940,7 +940,7 @@ void *GuardAI_SelectCombatTarget(void *guard_ptr) {
                                 }
                                 while ((p3 != NULL) && !found) {
                                     if ((p3->portal_flags & 0x2000U) != 0) {
-                                        RoomNode *r3 = p3->target_room;
+                                        MissionRoomNode *r3 = p3->target_room;
                                         RoomMeta *m3 = r3->room_meta;
 
                                         if (m3->visit_stamp != gCamera_RenderSceneForViewport_Counter) {

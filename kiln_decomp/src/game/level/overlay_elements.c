@@ -4,7 +4,7 @@
 #include "level/stage_lookup_tables.h"
 
 void OverlayElement_SetupSecondary(u8 element_slot, u16 x, u16 y, u16 width, u16 alpha) {
-    StageMenuOverlayNode *node = StageMenu_GetSecondaryOverlay();
+    StageTableOverlayNode *node = StageMenu_GetSecondaryOverlay();
 
     if (node == NULL) {
         node = OverlayElement_AllocAndInsert((s32)element_slot);
@@ -21,7 +21,7 @@ void OverlayElement_SetupSecondary(u8 element_slot, u16 x, u16 y, u16 width, u16
 }
 
 void TwineOverlayElement_SetupPrimary(u8 element_slot) {
-    StageMenuOverlayNode *node = StageMenu_GetPrimaryOverlay();
+    StageTableOverlayNode *node = StageMenu_GetPrimaryOverlay();
 
     if (node == NULL) {
         node = OverlayElement_AllocAndInsert((s32)element_slot);
@@ -39,8 +39,8 @@ void TwineOverlayElement_SetupPrimary(u8 element_slot) {
 }
 
 void OverlayElement_SetPairBlendMode(s32 blend_mode) {
-    StageMenuOverlayNode *primary = StageMenu_GetPrimaryOverlay();
-    StageMenuOverlayNode *secondary = StageMenu_GetSecondaryOverlay();
+    StageTableOverlayNode *primary = StageMenu_GetPrimaryOverlay();
+    StageTableOverlayNode *secondary = StageMenu_GetSecondaryOverlay();
     u32 blend_bits = ((u32)blend_mode & 0x3FU) << 2;
 
     if (primary != NULL) {
@@ -52,8 +52,8 @@ void OverlayElement_SetPairBlendMode(s32 blend_mode) {
 }
 
 void TwineOverlayElement_ClearPair(void) {
-    StageMenuOverlayNode *primary = StageMenu_GetPrimaryOverlay();
-    StageMenuOverlayNode *secondary = StageMenu_GetSecondaryOverlay();
+    StageTableOverlayNode *primary = StageMenu_GetPrimaryOverlay();
+    StageTableOverlayNode *secondary = StageMenu_GetSecondaryOverlay();
 
     if (primary != NULL) {
         TwineListNode_UnlinkAndNotify(primary);

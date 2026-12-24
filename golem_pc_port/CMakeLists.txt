@@ -141,6 +141,7 @@ function(twine_configure_port_target target_name output_name enable_mods)
     )
 
     target_link_options(${target_name} PRIVATE
+        -mwindows
         -static-libgcc
         -static-libstdc++
     )

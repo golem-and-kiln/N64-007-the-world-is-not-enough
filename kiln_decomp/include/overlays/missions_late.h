@@ -110,15 +110,15 @@ typedef enum OvlChaseVehicleKind {
 struct OvlLateActor;
 struct OvlLateRoom;
 
-typedef struct OvlRoomMeta {
+typedef struct LateOvlRoomMeta {
     u8 pad_00[0x30];
     u32 room_flags;
-} OvlRoomMeta;
+} LateOvlRoomMeta;
 
 typedef struct OvlLateRoom {
     struct OvlLateActor *first_actor;
     u8 pad_04[0x38];
-    OvlRoomMeta *meta;
+    LateOvlRoomMeta *meta;
 } OvlLateRoom;
 
 typedef struct OvlCollisionBox {

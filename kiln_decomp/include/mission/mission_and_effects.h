@@ -10,7 +10,7 @@
 #include "game_api.h"
 
 struct MissionActor;
-struct RoomNode;
+struct MissionRoomNode;
 struct RoomMeta;
 struct RoomPortalNode;
 struct GuardAiState;
@@ -454,7 +454,7 @@ typedef struct CameraState {
 typedef struct RoomPortalNode {
     struct RoomPortalNode *next;
     struct MissionActor *door_actor;
-    struct RoomNode *target_room;
+    struct MissionRoomNode *target_room;
     Vec3f portal_normal;
     u32 pad_18;
     struct MissionActor *gate_actor;
@@ -470,7 +470,7 @@ typedef struct RoomMeta {
     u16 pad_62;
 } RoomMeta;
 
-typedef struct RoomNode {
+typedef struct MissionRoomNode {
     struct MissionActor *actors_head;
     u8 pad_04[0x10];
     struct MissionActor *props_head;
@@ -482,7 +482,7 @@ typedef struct RoomNode {
     RoomPortalNode *portals_head;
     u32 pad_5C;
     u32 alert_mask;
-} RoomNode;
+} MissionRoomNode;
 
 typedef struct ActorCollisionProfile {
     u8 pad_00[0x1C];
@@ -613,7 +613,7 @@ typedef struct MissionActor {
     struct MissionActor *room_prop_next;
     u8 pad_18[0x04];
     struct MissionActor *attached_actor;
-    RoomNode *room;
+    MissionRoomNode *room;
     Vec3f pos;
     Vec3f prev_pos;
     f32 move_speed;
@@ -726,12 +726,12 @@ static inline void Mission_SetCutsceneCamera(CameraState *cam) {
     gAi_MainHudCam = (u32)(uintptr_t)cam;
 }
 
-static inline RoomNode *Mission_GetStageRoomHead(void) {
-    return (RoomNode *)(uintptr_t)(u32)gAi_WorldRootPtr;
+static inline MissionRoomNode *Mission_GetStageRoomHead(void) {
+    return (MissionRoomNode *)(uintptr_t)(u32)gAi_WorldRootPtr;
 }
 
-static inline RoomNode *Mission_GetDefaultSpawnRoom(void) {
-    RoomNode *const *rooms = (RoomNode *const *)(uintptr_t)(u32)gAi_WorldRootPtr;
+static inline MissionRoomNode *Mission_GetDefaultSpawnRoom(void) {
+    MissionRoomNode *const *rooms = (MissionRoomNode *const *)(uintptr_t)(u32)gAi_WorldRootPtr;
     return rooms[0];
 }
 
@@ -821,12 +821,12 @@ static inline s32 Mission_PlaySfxAtPos(s32 sfx_id, Vec3f *pos) {
     return fn(sfx_id, pos);
 }
 
-static inline MissionActor *Mission_FindNearestActorInRoom(RoomNode *room, s32 type_mask, Vec3f *origin, f32 max_dist) {
+static inline MissionActor *Mission_FindNearestActorInRoom(MissionRoomNode *room, s32 type_mask, Vec3f *origin, f32 max_dist) {
     MissionFindNearestInRoomFn fn = (MissionFindNearestInRoomFn)(uintptr_t)Actor_FindNearestInRadius;
     return (MissionActor *)fn(room, type_mask, origin, max_dist);
 }
 
-static inline void Mission_NotifyRoomRadius(RoomNode *room, s32 event_type, s32 flags, Vec3f *origin, f32 radius, s32 sender) {
+static inline void Mission_NotifyRoomRadius(MissionRoomNode *room, s32 event_type, s32 flags, Vec3f *origin, f32 radius, s32 sender) {
     MissionNotifyRadiusRoomFn fn = (MissionNotifyRadiusRoomFn)(uintptr_t)Actor_NotifyRadius;
     fn(room, event_type, flags, origin, radius, sender);
 }
@@ -859,15 +859,15 @@ static inline void Mission_ShowGuardObjectiveStatus(MissionActor *guard, s32 obj
     Hud_ShowObjectiveStatus(guard, status_ptr, (s8)tbl[objective_idx].target_room_id);
 }
 
-static inline s32 Mission_TraceShotInRoom(RoomNode *room, MissionActor *guard, s32 *hit_entity, s32 *hit_room, s32 flags) {
+static inline s32 Mission_TraceShotInRoom(MissionRoomNode *room, MissionActor *guard, s32 *hit_entity, s32 *hit_room, s32 flags) {
     return GuardAI_TraceShotToTarget((s32)(uintptr_t)room, guard, hit_entity, hit_room, flags);
 }
 
-static inline s32 Mission_CheckRoomLineBlocked(RoomNode *room, MissionActor *guard, s32 *hit_entity, s32 *hit_room, s32 flags) {
+static inline s32 Mission_CheckRoomLineBlocked(MissionRoomNode *room, MissionActor *guard, s32 *hit_entity, s32 *hit_room, s32 flags) {
     return GuardAI_CheckLineBlocked((s32)(uintptr_t)room, guard, hit_entity, hit_room, flags);
 }
 
-static inline void Mission_FireInRoom(RoomNode *room, MissionActor *guard) {
+static inline void Mission_FireInRoom(MissionRoomNode *room, MissionActor *guard) {
     GuardAI_FireWeaponAtTarget((s32)(uintptr_t)room, guard);
 }
 
@@ -949,7 +949,7 @@ static inline WeaponConfig *Mission_GetWeaponConfigMutable(s32 weapon_slot) {
     return &table[weapon_slot];
 }
 
-static inline void Mission_BroadcastFlagToNearbyRooms(Vec3f *pos, RoomNode *room, s32 actor_type, s32 flag_bit) {
+static inline void Mission_BroadcastFlagToNearbyRooms(Vec3f *pos, MissionRoomNode *room, s32 actor_type, s32 flag_bit) {
     Actor_BroadcastFlagToNearbyRooms(pos, (void **)(uintptr_t)room, actor_type, flag_bit);
 }
 
@@ -957,11 +957,11 @@ static inline void Mission_BuildActorMatrices(void *actor, TwineMatrix4f *rot_mt
     Matrix_BuildRotationAndInverse(actor, (s32)(uintptr_t)rot_mtx, (s32)(uintptr_t)inv_mtx);
 }
 
-static inline s32 Mission_SweepRoomWithTriTest(RoomNode *room, f32 *start_pos, f32 *end_pos, void *out_hit, f32 radius, void *out_normal, u8 check_props, s32 flags) {
+static inline s32 Mission_SweepRoomWithTriTest(MissionRoomNode *room, f32 *start_pos, f32 *end_pos, void *out_hit, f32 radius, void *out_normal, u8 check_props, s32 flags) {
     return Collision_SweepRoomGeometry((void *)(uintptr_t)Collision_IntersectSegmentTriangleNoCull, room, start_pos, end_pos, out_hit, radius, out_normal, check_props, flags);
 }
 
-static inline s32 Mission_CollectLightsWithActor(Vec3f *from_pos, Vec3f *to_pos, RoomNode *room, Vec3f *out_pos, s32 arg4, s32 arg5, s32 mask, s32 room_id, MissionActor *actor) {
+static inline s32 Mission_CollectLightsWithActor(Vec3f *from_pos, Vec3f *to_pos, MissionRoomNode *room, Vec3f *out_pos, s32 arg4, s32 arg5, s32 mask, s32 room_id, MissionActor *actor) {
     return Light_CollectAffectingLights(from_pos, to_pos, room, out_pos, (s32 *)(uintptr_t)arg4, arg5, mask, room_id, (s32)(uintptr_t)actor);
 }
 
@@ -1033,14 +1033,14 @@ f32 GuardAI_TurnTowardYawStep(MissionActor *guard, s32 target_yaw, f32 turn_rate
 s32 GuardAI_PlayIdleGestureImpl(MissionActor *guard);
 s32 GuardAI_CheckActiveOrCull(MissionActor *guard, s32 *advance_flag_out);
 s32 GuardAI_IsBehaviorModeDamageImmune(u8 mode);
-s32 GuardAI_ProcessPreStateDamageAndAlerts(MissionActor *guard, RoomNode *room, s32 *advance_flag_out);
-s32 GuardAI_StepInitSpawn(MissionActor *guard, RoomNode *room, s32 *advance_flag_out);
-s32 GuardAI_StepWatchOrPatrol(MissionActor *guard, RoomNode *room, s32 *advance_flag_out);
+s32 GuardAI_ProcessPreStateDamageAndAlerts(MissionActor *guard, MissionRoomNode *room, s32 *advance_flag_out);
+s32 GuardAI_StepInitSpawn(MissionActor *guard, MissionRoomNode *room, s32 *advance_flag_out);
+s32 GuardAI_StepWatchOrPatrol(MissionActor *guard, MissionRoomNode *room, s32 *advance_flag_out);
 s32 GuardAI_StepPeekFire(MissionActor *guard, s32 *advance_flag_out);
 s32 GuardAI_StepPressAlarm(MissionActor *guard, s32 *advance_flag_out);
-s32 GuardAI_StepGuardHostage(MissionActor *guard, RoomNode *room, s32 *advance_flag_out);
-s32 GuardAI_StepCoverSelect(MissionActor *guard, RoomNode *room, s32 *advance_flag_out);
+s32 GuardAI_StepGuardHostage(MissionActor *guard, MissionRoomNode *room, s32 *advance_flag_out);
+s32 GuardAI_StepCoverSelect(MissionActor *guard, MissionRoomNode *room, s32 *advance_flag_out);
 s32 GuardAI_StepCombatAimHold(MissionActor *guard, s32 *advance_flag_out);
 s32 GuardAI_StepTurretOrReaction(MissionActor *guard, s32 *advance_flag_out);
-s32 GuardAI_StepMainState(MissionActor *guard, RoomNode *room, s32 *advance_flag_out);
+s32 GuardAI_StepMainState(MissionActor *guard, MissionRoomNode *room, s32 *advance_flag_out);
 

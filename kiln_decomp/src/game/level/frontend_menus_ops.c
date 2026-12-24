@@ -5,7 +5,7 @@
 
 void Menu_DrawCharacterOrWeaponRow(void *row_data, s32 highlight_flag, s32 unused_param) {
     StageMenuListRow *row = row_data;
-    StageMenuOverlayNode *overlay = StageMenu_GetNodeFromRow(row);
+    StageTableOverlayNode *overlay = StageMenu_GetNodeFromRow(row);
     StageMenuContext *menu_ctx = StageMenu_GetContext();
     s16 *weapon_sel = StageMenu_GetMpWeaponSelection();
     s16 *char_sel = StageMenu_GetMpCharacterSelection();
@@ -50,7 +50,7 @@ void Menu_DrawCharacterOrWeaponRow(void *row_data, s32 highlight_flag, s32 unuse
 
 void Menu_DrawSimpleLabelRow(void *row_data, s32 highlight_flag) {
     StageMenuListRow *row = row_data;
-    StageMenuOverlayNode *overlay = StageMenu_GetNodeFromRow(row);
+    StageTableOverlayNode *overlay = StageMenu_GetNodeFromRow(row);
     StageMenuContext *menu_ctx = StageMenu_GetContext();
 
     if (overlay != NULL) {
@@ -63,7 +63,7 @@ void Menu_DrawSimpleLabelRow(void *row_data, s32 highlight_flag) {
 }
 
 void Menu_FreeSingleLabelRow(s32 *row_ptr) {
-    StageMenuOverlayNode *overlay = StageMenu_GetNodeFromS32Slot(row_ptr);
+    StageTableOverlayNode *overlay = StageMenu_GetNodeFromS32Slot(row_ptr);
 
     if (overlay != NULL) {
         TwineListNode_UnlinkAndNotify(overlay);
@@ -472,7 +472,7 @@ void Menu_OpenMultiplayerLobby(void) {
     StageMenuContext *menu_ctx = StageMenu_GetContext();
     StagePlayerConfigSlot *player_slots = StageMenu_GetPlayerConfigSlots();
     StagePlayerProfile *profiles = StageMenu_GetPlayerProfiles();
-    StageMenuOverlayNode **layer_overlays = StageMenu_GetOverlayLayerTable();
+    StageTableOverlayNode **layer_overlays = StageMenu_GetOverlayLayerTable();
     StageMenuWidget *w_autoaim = TwineStageLookup_FindPayload(menu_ctx->current_page, 0x78U);
     StageMenuWidget *w_invert = TwineStageLookup_FindPayload(menu_ctx->current_page, 0x79U);
     StageMenuWidget *w_lookahead = TwineStageLookup_FindPayload(menu_ctx->current_page, 0x7AU);
@@ -633,7 +633,7 @@ void Menu_UpdateFrontendControlList(void) {
 }
 
 void Menu_OpenMultiplayerOptionsList(void) {
-    StageMenuOverlayNode **rule_overlays = StageMenu_GetMpRuleOverlayTable();
+    StageTableOverlayNode **rule_overlays = StageMenu_GetMpRuleOverlayTable();
     StageMpOptionGroupDesc *groups = StageMenu_GetMpOptionGroups();
     s32 row_idx = 0;
     s32 entry_idx;
@@ -706,7 +706,7 @@ void Menu_OpenMultiplayerWeaponSetList(void) {
     StagePlayerBodySlot **players = StageMenu_GetPlayerBodySlots();
     s16 *weapon_sel = StageMenu_GetMpWeaponSelection();
     StageWeaponPreviewEntry *weapon_table = StageMenu_GetWeaponPreviewTable();
-    StageMenuOverlayNode **wep_overlays = StageMenu_GetMpWeaponOverlayTable();
+    StageTableOverlayNode **wep_overlays = StageMenu_GetMpWeaponOverlayTable();
     u8 slot_idx = gStageMenu_ResetGlobalState_Buffer_1[0];
     StageMenuListRow *selected_row = NULL;
 
@@ -799,7 +799,7 @@ void Menu_CloseMultiplayerCharacterPanel(void) {
 void Menu_OpenMultiplayerCharacterList(void) {
     StageMenuContext *menu_ctx = StageMenu_GetContext();
     StagePlayerBodySlot **players = StageMenu_GetPlayerBodySlots();
-    StageMenuOverlayNode **char_overlays = StageMenu_GetMpWeaponOverlayTable();
+    StageTableOverlayNode **char_overlays = StageMenu_GetMpWeaponOverlayTable();
     u8 slot_idx = gStageMenu_ResetGlobalState_Buffer_1[0];
     StageMenuListRow *selected_row = NULL;
 
@@ -916,11 +916,11 @@ void Menu_OpenMultiplayerArenaList(void) {
 
     obj_count = (s32)(MissionState_GetBriefingParam(0, 1) & 0xFFFFU) + 2;
     for (row_idx = 2; row_idx < obj_count; row_idx++) {
-        StageMenuOverlayNode *left = OverlayElement_AllocAndInsert((s32)gMenu_OpenMainFrontend_Buffer_1[0]);
+        StageTableOverlayNode *left = OverlayElement_AllocAndInsert((s32)gMenu_OpenMainFrontend_Buffer_1[0]);
 
         arena_rows[row_idx].left = left;
         if (left != NULL) {
-            StageMenuOverlayNode *right = OverlayElement_AllocAndInsert((s32)gMenu_OpenMainFrontend_Buffer_1[0]);
+            StageTableOverlayNode *right = OverlayElement_AllocAndInsert((s32)gMenu_OpenMainFrontend_Buffer_1[0]);
 
             arena_rows[row_idx].right = right;
             if (right == NULL) {

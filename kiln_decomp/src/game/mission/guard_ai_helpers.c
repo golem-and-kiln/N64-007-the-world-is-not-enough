@@ -4,7 +4,7 @@
 #include "mission/mission_and_effects.h"
 
 
-s32 GuardAI_ProcessPreStateDamageAndAlerts(MissionActor *guard, RoomNode *room, s32 *advance_flag_out) {
+s32 GuardAI_ProcessPreStateDamageAndAlerts(MissionActor *guard, MissionRoomNode *room, s32 *advance_flag_out) {
     GuardAiState *ai = guard->ai;
     u32 rt_flags;
 
@@ -238,8 +238,8 @@ s32 GuardAI_ProcessPreStateDamageAndAlerts(MissionActor *guard, RoomNode *room, 
         if (guard->alert_type != GUARD_ALERT_DEAD) {
             MissionActor *player = Mission_GetPlayerActor();
             if (ai->behavior_mode == GUARD_MODE_LOOKOUT_10) {
-                RoomNode *g_room = guard->room;
-                RoomNode *p_room = player->room;
+                MissionRoomNode *g_room = guard->room;
+                MissionRoomNode *p_room = player->room;
                 if ((g_room != NULL) && (p_room != NULL) &&
                     (((g_room->bounds->room_id_packed >> 4) & 0xFFFFU) <
                      ((p_room->bounds->room_id_packed >> 4) & 0xFFFFU))) {
@@ -247,8 +247,8 @@ s32 GuardAI_ProcessPreStateDamageAndAlerts(MissionActor *guard, RoomNode *room, 
                 }
             }
             if (ai->behavior_mode == GUARD_MODE_LOOKOUT_11) {
-                RoomNode *g_room = guard->room;
-                RoomNode *p_room = player->room;
+                MissionRoomNode *g_room = guard->room;
+                MissionRoomNode *p_room = player->room;
                 if ((g_room != NULL) && (p_room != NULL) &&
                     (((g_room->bounds->room_id_packed >> 4) & 0xFFFFU) <
                      ((p_room->bounds->room_id_packed >> 4) & 0xFFFFU))) {
@@ -265,7 +265,7 @@ s32 GuardAI_ProcessPreStateDamageAndAlerts(MissionActor *guard, RoomNode *room, 
     return 0;
 }
 
-s32 GuardAI_StepInitSpawn(MissionActor *guard, RoomNode *room, s32 *advance_flag_out) {
+s32 GuardAI_StepInitSpawn(MissionActor *guard, MissionRoomNode *room, s32 *advance_flag_out) {
     GuardAiState *ai = guard->ai;
     SplineControlPoint *pts = ai->patrol_points;
 
@@ -414,7 +414,7 @@ s32 GuardAI_StepInitSpawn(MissionActor *guard, RoomNode *room, s32 *advance_flag
     }
 }
 
-s32 GuardAI_StepWatchOrPatrol(MissionActor *guard, RoomNode *room, s32 *advance_flag_out) {
+s32 GuardAI_StepWatchOrPatrol(MissionActor *guard, MissionRoomNode *room, s32 *advance_flag_out) {
     GuardAiState *ai = guard->ai;
     s32 seen = 0;
 
@@ -667,11 +667,11 @@ s32 GuardAI_StepPressAlarm(MissionActor *guard, s32 *advance_flag_out) {
     return 2;
 }
 
-s32 GuardAI_StepGuardHostage(MissionActor *guard, RoomNode *room, s32 *advance_flag_out) {
+s32 GuardAI_StepGuardHostage(MissionActor *guard, MissionRoomNode *room, s32 *advance_flag_out) {
     GuardAiState *ai = guard->ai;
     RoomPortalNode *best_portal = NULL;
     RoomPortalNode *portal;
-    RoomNode *target_room;
+    MissionRoomNode *target_room;
 
     ai->linked_door = NULL;
     if ((GuardAI_VerifyAndPursueTarget(guard, 1) & 0xFF) != 0) {
@@ -682,7 +682,7 @@ s32 GuardAI_StepGuardHostage(MissionActor *guard, RoomNode *room, s32 *advance_f
     target_room = ai->target->room;
     portal = (guard->room != NULL && guard->room->room_meta != NULL) ? guard->room->room_meta->portals_head : NULL;
     while (portal != NULL) {
-        RoomNode *portal_room = portal->target_room;
+        MissionRoomNode *portal_room = portal->target_room;
         if ((portal_room == target_room) && ((portal->portal_flags & 0x2000U) != 0) &&
             ((GuardAI_HasRoomAlertActive(portal) & 0xFF) != 0)) {
             MissionActor *door_actor = portal->door_actor;
@@ -774,7 +774,7 @@ s32 GuardAI_StepGuardHostage(MissionActor *guard, RoomNode *room, s32 *advance_f
     return 2;
 }
 
-s32 GuardAI_StepCoverSelect(MissionActor *guard, RoomNode *room, s32 *advance_flag_out) {
+s32 GuardAI_StepCoverSelect(MissionActor *guard, MissionRoomNode *room, s32 *advance_flag_out) {
     GuardAiState *ai = guard->ai;
     MissionActor *best_prop = NULL;
     f32 best_dist = 65536.0f;

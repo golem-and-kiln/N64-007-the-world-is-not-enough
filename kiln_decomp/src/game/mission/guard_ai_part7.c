@@ -3,9 +3,9 @@
 #include "game_api.h"
 #include "mission/mission_and_effects.h"
 
-static void GuardAI_RunPostUpdate(MissionActor *guard, RoomNode *room, s32 advance_flag);
+static void GuardAI_RunPostUpdate(MissionActor *guard, MissionRoomNode *room, s32 advance_flag);
 
-static void GuardAI_RunPostUpdate(MissionActor *guard, RoomNode *room, s32 advance_flag) {
+static void GuardAI_RunPostUpdate(MissionActor *guard, MissionRoomNode *room, s32 advance_flag) {
     GuardAiState *ai = guard->ai;
     s32 hit_entity;
     s32 hit_room;
@@ -216,7 +216,7 @@ static void GuardAI_RunPostUpdate(MissionActor *guard, RoomNode *room, s32 advan
 
 void GuardAI_Update(void *guard_ptr) {
     MissionActor *guard = guard_ptr;
-    RoomNode *room = guard->room;
+    MissionRoomNode *room = guard->room;
     s32 advance_flag = 0;
     s32 cull_status;
     s32 step_status;

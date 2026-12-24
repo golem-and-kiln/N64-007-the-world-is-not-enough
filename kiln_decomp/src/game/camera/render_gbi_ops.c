@@ -66,7 +66,7 @@ void Render_DrawOpaqueWorldPass(void *camera) {
                 Math_Matrix3x3TransformVec3InPlace(&cam->inv_rot_mtx, &view_pos);
                 if (view_pos.z > 0.0f) {
                     if (gAngle_Diff12Bit_State_2 < (u32)gAngle_Diff12Bit_State_1) {
-                        RenderFrameContext *frame = Camera_GetFrameContext();
+                        CameraFrameContext *frame = Camera_GetFrameContext();
                         TwineMatrix4f *scratch_a = Camera_GetScratchMatrixA();
                         N64Mtx *n64_mtx;
                         GbiCmd *dl;
@@ -293,7 +293,7 @@ void Render_DrawAlphaSortedPass(void *camera, void *unused_ctx) {
             f32 refl_y2 = 2.0f * room->mesh_entry->reflection_plane_y;
 
             if (gAngle_Diff12Bit_State_2 < (u32)gAngle_Diff12Bit_State_1) {
-                RenderFrameContext *frame = Camera_GetFrameContext();
+                CameraFrameContext *frame = Camera_GetFrameContext();
                 TwineMatrix4f *scratch = Camera_GetScratchMatrixA();
                 u32 mtx_slot = gAngle_Diff12Bit_State_2 + 1U;
                 N64Mtx *n64_mtx;
@@ -577,7 +577,7 @@ void Render_DrawTranslucentWorldPass(void *camera) {
                     u32 mtx_lo;
 
                     if (xform_mode != 0U) {
-                        RenderFrameContext *frame = Camera_GetFrameContext();
+                        CameraFrameContext *frame = Camera_GetFrameContext();
                         TwineMatrix4f *scratch = Camera_GetScratchMatrixA();
                         u32 mtx_slot = gAngle_Diff12Bit_State_2 + 1U;
                         N64Mtx *n64_mtx;
@@ -679,7 +679,7 @@ void Render_DrawDeferredHighlightPass(void *camera) {
             }
 
             if (xform_mode != 0U) {
-                RenderFrameContext *frame = Camera_GetFrameContext();
+                CameraFrameContext *frame = Camera_GetFrameContext();
                 TwineMatrix4f *scratch = Camera_GetScratchMatrixA();
                 u32 mtx_slot = gAngle_Diff12Bit_State_2 + 1U;
                 N64Mtx *n64_mtx;
@@ -747,7 +747,7 @@ void Render_DrawAdditiveEffectPass(void *camera, void *unused_ctx) {
                     f32 plane_y = room->mesh_entry->reflection_plane_y;
 
                     if (gAngle_Diff12Bit_State_2 < (u32)gAngle_Diff12Bit_State_1) {
-                        RenderFrameContext *frame = Camera_GetFrameContext();
+                        CameraFrameContext *frame = Camera_GetFrameContext();
                         TwineMatrix4f *scratch = Camera_GetScratchMatrixA();
                         u32 mtx_slot = gAngle_Diff12Bit_State_2 + 1U;
                         N64Mtx *n64_mtx;
@@ -782,7 +782,7 @@ void Render_PushActorModelMatrix(void *actor) {
     MeshDisplayEntry *mesh = attach->mesh_entry;
 
     if ((mesh != NULL) && (gAngle_Diff12Bit_State_2 < (u32)gAngle_Diff12Bit_State_1)) {
-        RenderFrameContext *frame = Camera_GetFrameContext();
+        CameraFrameContext *frame = Camera_GetFrameContext();
         TwineMatrix4f *scratch = Camera_GetScratchMatrixA();
         u32 mtx_slot = gAngle_Diff12Bit_State_2 + 1U;
         N64Mtx *n64_mtx;
@@ -807,7 +807,7 @@ void Render_PushAttachmentModelMatrix(void *actor, void *offset_vec) {
     MeshDisplayEntry *mesh = attach->mesh_entry;
 
     if ((mesh != NULL) && (gAngle_Diff12Bit_State_2 < (u32)gAngle_Diff12Bit_State_1)) {
-        RenderFrameContext *frame = Camera_GetFrameContext();
+        CameraFrameContext *frame = Camera_GetFrameContext();
         TwineMatrix4f *scratch_a = Camera_GetScratchMatrixA();
         TwineMatrix4f *scratch_b = Camera_GetScratchMatrixB();
         u32 mtx_slot = gAngle_Diff12Bit_State_2 + 1U;

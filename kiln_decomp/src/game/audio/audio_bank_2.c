@@ -393,7 +393,7 @@ s32 AudioBank_PurgeSampleTable(void *table_ptr) {
 
 s32 AudioBank_RegisterMapGroup(s16 group_id, void *entries, s16 entry_count) {
     AudioMapGroupReg *groups = Audio_GetMapGroups();
-    AudioMapEntry *map_entries = entries;
+    VoiceAudioMapEntry *map_entries = entries;
     u16 target_id = (u16)group_id;
     s32 count = gAudioBank_RegisterMapGroup_State;
     s32 idx = 0;
@@ -666,7 +666,7 @@ void *AudioBank_LookupMapEntry(s16 map_id) {
             &gAudioBank_LookupMapEntry_Block,
             groups[i].entries,
             (s32)(u16)groups[i].entry_count,
-            (s32)sizeof(AudioMapEntry),
+            (s32)sizeof(VoiceAudioMapEntry),
             Audio_CompareFnAsPtr(AudioBank_CompareMapId)));
 
         if (found != NULL) {

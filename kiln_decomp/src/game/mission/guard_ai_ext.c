@@ -480,7 +480,7 @@ s32 GuardAI_SteerAlongPath(void *guard_ptr, f32 *target_pos_ptr, s32 speed_mode,
     MissionActor *guard = guard_ptr;
     const Vec3f *target_pos = (const Vec3f *)target_pos_ptr;
     GuardAiState *ai = guard->ai;
-    RoomNode *room = guard->room;
+    MissionRoomNode *room = guard->room;
     Vec3f dir;
     f32 dist;
 

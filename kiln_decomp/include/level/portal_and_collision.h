@@ -12,7 +12,7 @@ typedef struct RoomPortal RoomPortal;
 typedef struct RoomCollisionHeader RoomCollisionHeader;
 typedef struct RoomCollisionCell RoomCollisionCell;
 typedef struct RoomNeighborNode RoomNeighborNode;
-typedef struct RoomStaticProp RoomStaticProp;
+typedef struct PortalStaticProp PortalStaticProp;
 typedef struct RoomStaticPropDef RoomStaticPropDef;
 typedef struct WorldActor WorldActor;
 typedef struct WorldVisual WorldVisual;
@@ -241,7 +241,7 @@ typedef struct PortalStepHit {
 
 struct RoomNeighborNode {
     RoomNeighborNode * next;
-    RoomStaticProp * bounds_prop;
+    PortalStaticProp * bounds_prop;
     WorldRoom * room;
     Plane4f plane;
     u8 pad_1C[0x0A];
@@ -250,7 +250,7 @@ struct RoomNeighborNode {
 
 typedef union RoomPropCursor {
     WorldRoom * room;
-    RoomStaticProp * prop;
+    PortalStaticProp * prop;
 } RoomPropCursor;
 
 struct WorldRoom {
@@ -258,7 +258,7 @@ struct WorldRoom {
     void * pad_04;
     WorldRoom * parent_room;
     u8 pad_0C[0x08];
-    RoomStaticProp * props_head;
+    PortalStaticProp * props_head;
     WorldRoom * next_room;
     u8 pad_1C[0x04];
     RoomCollisionHeader * mesh_hdr;
@@ -387,11 +387,11 @@ typedef struct PropModelBoundsEntry {
     u8 pad_D0[0x18];
 } PropModelBoundsEntry;
 
-struct RoomStaticProp {
+struct PortalStaticProp {
     u8 pad_00[0x08];
     SurfaceDecalNode * decal_list;
     u8 pad_0C[0x08];
-    RoomStaticProp * next;
+    PortalStaticProp * next;
     WorldRoom * room;
     u8 pad_1C[0x08];
     Vec3f origin;
@@ -645,13 +645,13 @@ static inline void Level_SetCollisionHitActor(WorldActor * actor) {
 static inline void Level_SetCollisionSolidActor(WorldActor * actor) {
     gAi_RemoteHazardActor = (u32)(uintptr_t)actor;
 }
-static inline RoomStaticProp * Level_GetCollisionHitProp(void) {
-    return (RoomStaticProp *)(uintptr_t)gAi_HitTri;
+static inline PortalStaticProp * Level_GetCollisionHitProp(void) {
+    return (PortalStaticProp *)(uintptr_t)gAi_HitTri;
 }
-static inline void Level_SetCollisionHitProp(RoomStaticProp * prop) {
+static inline void Level_SetCollisionHitProp(PortalStaticProp * prop) {
     gAi_HitTri = (s32)(uintptr_t)prop;
 }
-static inline void Level_SetCollisionFloorProp(RoomStaticProp * prop) {
+static inline void Level_SetCollisionFloorProp(PortalStaticProp * prop) {
     gVfx_SpawnDustCloud_Ptr = (s32)(uintptr_t)prop;
 }
 static inline void Level_SetLastProjectileHitOwner(WorldActor * actor) {
@@ -685,7 +685,7 @@ static inline PropModelBoundsEntry * Level_GetPropModelBoundsTable(void) {
 /* Shared internal helpers/state across split subsystem modules. */
 void * Portal_PackFlagsAsPtr(u32 flags);
 void Collision_GetPropTriVertices(RoomStaticPropDef * def, s32 tri_idx, Vec3f ** out_v0, Vec3f ** out_v1, Vec3f ** out_v2);
-void Collision_ApplyPropConveyorDelta(RoomStaticProp * prop, Vec3f * out_delta);
+void Collision_ApplyPropConveyorDelta(PortalStaticProp * prop, Vec3f * out_delta);
 void Collision_ComputeActorCarryDelta(WorldActor * actor, Vec3f * local_hit_offset, Vec3f * out_carry_delta, Vec3f * out_rot_delta);
 s32 Collision_TestActorVerticalTris(
     WorldActor * actor,
@@ -696,7 +696,7 @@ s32 Collision_TestActorVerticalTris(
     Vec3f * out_local_hit_offset
 );
 s32 Collision_TestPropStaticSegment(
-    RoomStaticProp * prop,
+    PortalStaticProp * prop,
     f32 * start_pos,
     Vec3f * ray_end,
     f32 dir_y_sign,

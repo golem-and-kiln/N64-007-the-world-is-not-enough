@@ -96,7 +96,7 @@ void Turret_Update(void *turret_entity) {
         1
     );
     if (spawned != NULL) {
-        TwineGuardExt *guard_ext = spawned->ext_data;
+        MathTwineGuardExt *guard_ext = spawned->ext_data;
 
         guard_ext->behavior_flags |= 0x10000000U;
     }
@@ -121,7 +121,7 @@ void Turret_Update(void *turret_entity) {
 
 void Turret_ClearActiveFlags(void *turret_entity) {
     TwineUtilActor *turret = turret_entity;
-    TwineGuardExt *ext = turret->ext_data;
+    MathTwineGuardExt *ext = turret->ext_data;
     u32 flags = turret->flags;
 
     if ((flags & 0x04000080U) != 0U) {
@@ -139,7 +139,7 @@ void Turret_ClearActiveFlags(void *turret_entity) {
 
 void Turret_SetLockedState(void *turret_entity) {
     TwineUtilActor *turret = turret_entity;
-    TwineGuardExt *ext = turret->ext_data;
+    MathTwineGuardExt *ext = turret->ext_data;
     u32 flags = turret->flags;
 
     if (((flags & 0x40U) == 0U) && ((flags & 0x22U) != 0U) &&
@@ -157,7 +157,7 @@ s32 Turret_TrackPlayer(void *turret_entity) {
     s32 is_locked = 0;
 
     if ((turret->flags & 0x3000U) != 0U) {
-        TwineGuardExt *ext = turret->ext_data;
+        MathTwineGuardExt *ext = turret->ext_data;
         TwinePlayerActor **players = MathUtil_GetPlayers();
 
         is_locked = 1;
